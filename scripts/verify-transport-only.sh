@@ -25,8 +25,13 @@ if rg -n 'pkg_check_modules\s*\(\s*LIBWEBSOCKETS|build_dependency\s*\(\s*websock
     fail "core CMake still requires libwebsockets"
 fi
 
+producer_pic_scan_paths=(CMakeLists.txt CMake README.md scripts)
+if [ -f .gitmodules ]; then
+    producer_pic_scan_paths+=(.gitmodules)
+fi
+
 producer_pic_pattern='amazon-kinesis-video-streams-producer''-c|amazon-kinesis-video-streams-pic\.git|build_dependency\s*\(\s*kvsCommon''Lws|kvsCommon''Lws'
-if rg -n "$producer_pic_pattern" CMakeLists.txt CMake README.md; then
+if rg -n "$producer_pic_pattern" "${producer_pic_scan_paths[@]}"; then
     fail "Producer-C/PIC external dependency entry points are still present"
 fi
 
