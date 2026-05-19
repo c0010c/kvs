@@ -14,27 +14,6 @@ extern "C" {
 ////////////////////////////////////////////////////
 // Project defines
 ////////////////////////////////////////////////////
-#if defined _WIN32 || defined __CYGWIN__
-#if defined __GNUC__ || defined __GNUG__
-#define INLINE     inline
-#define LIB_EXPORT __attribute__((dllexport))
-#define LIB_IMPORT __attribute__((dllimport))
-#define LIB_INTERNAL
-#define ALIGN_4 __attribute__((aligned(4)))
-#define ALIGN_8 __attribute__((aligned(8)))
-#define PACKED  __attribute__((__packed__))
-#define DISCARDABLE
-#else
-#define INLINE     _inline
-#define LIB_EXPORT __declspec(dllexport)
-#define LIB_IMPORT __declspec(dllimport)
-#define LIB_INTERNAL
-#define ALIGN_4 __declspec(align(4))
-#define ALIGN_8 __declspec(align(8))
-#define PACKED
-#define DISCARDABLE __declspec(selectany)
-#endif
-#else
 #if __GNUC__ >= 4
 #define INLINE       inline
 #define LIB_EXPORT   __attribute__((visibility("default")))
@@ -53,22 +32,9 @@ extern "C" {
 #define DISCARDABLE
 #define PACKED
 #endif
-#endif
 
 #define PUBLIC_API  LIB_EXPORT
 #define PRIVATE_API LIB_INTERNAL
-
-//
-// 64/32 bit check on Windows platforms
-//
-#if defined _WIN32 || defined _WIN64
-#if defined _WIN64
-#define SIZE_64
-#define __LLP64__ // win64 uses LLP64 data model
-#else
-#define SIZE_32
-#endif
-#endif
 
 //
 // 64/32 bit check on GCC
@@ -88,39 +54,7 @@ extern "C" {
 #endif
 #endif
 
-#if defined _WIN32
-#if defined _MSC_VER
-#include <Windows.h>
-#include <direct.h>
-#elif defined(__MINGW64__) || defined(__MINGW32__)
-#define WINVER       0x0A00
-#define _WIN32_WINNT 0x0A00
-#include <windows.h>
-#else
-#error "Unknown Windows platform!"
-#endif
-#define __WINDOWS_BUILD__
-#ifndef _WINNT_
-typedef char CHAR;
-typedef short WCHAR;
-typedef unsigned __int8 UINT8;
-typedef __int8 INT8;
-typedef unsigned __int16 UINT16;
-typedef __int16 INT16;
-typedef unsigned __int32 UINT32;
-typedef __int32 INT32;
-typedef unsigned __int64 UINT64;
-typedef __int64 INT64;
-typedef double DOUBLE;
-typedef long double LDOUBLE;
-typedef float FLOAT;
-#endif
-
-typedef double DOUBLE;
-typedef long double LDOUBLE;
-
-#elif defined(__GNUC__)
-
+#if defined(__GNUC__)
 #include <stdint.h>
 
 typedef char CHAR;
@@ -231,16 +165,12 @@ typedef UINT64 MUTEX;
 #endif
 
 // Conditional variable
-#if defined __WINDOWS_BUILD__
-typedef PCONDITION_VARIABLE CVAR;
-#else
 #if defined(__linux__) && !defined(_GNU_SOURCE)
 #define _GNU_SOURCE
 #endif
 #include <pthread.h>
 #include <signal.h>
 typedef pthread_cond_t* CVAR;
-#endif
 
 #ifndef INVALID_CVAR_VALUE
 #define INVALID_CVAR_VALUE ((CVAR) NULL)
@@ -302,10 +232,8 @@ typedef UINT64 ULONG_PTR, *PULONG_PTR;
 typedef INT32 INT_PTR, *PINT_PTR;
 typedef UINT32 UINT_PTR, *PUINT_PTR;
 
-#ifndef __int3264 // defined in Windows 'basetsd.h'
 typedef INT64 LONG_PTR, *PLONG_PTR;
 typedef UINT64 ULONG_PTR, *PULONG_PTR;
-#endif
 
 #ifndef PRIu64
 #define PRIu64 "llu"
@@ -327,13 +255,8 @@ typedef UINT64 ULONG_PTR, *PULONG_PTR;
 // Define pointer width size types
 //
 #ifndef _SIZE_T_DEFINED_IN_COMMON
-#if defined(__MINGW32__)
-typedef ULONG_PTR SIZE_T, *PSIZE_T;
-typedef LONG_PTR SSIZE_T, *PSSIZE_T;
-#elif !(defined _WIN32 || defined _WIN64)
 typedef UINT_PTR SIZE_T, *PSIZE_T;
 typedef INT_PTR SSIZE_T, *PSSIZE_T;
-#endif
 #define _SIZE_T_DEFINED_IN_COMMON
 #endif
 
@@ -510,68 +433,15 @@ typedef INT_PTR SSIZE_T, *PSSIZE_T;
 #include <errno.h>
 #include <ctype.h>
 #include <time.h>
-
-#if !(defined _WIN32 || defined _WIN64)
 #include <unistd.h>
 #include <dirent.h>
 #include <sys/time.h>
 #include <sys/utsname.h>
-#endif
 
-#if !defined(_MSC_VER) && !defined(__MINGW64__) && !defined(__MINGW32__) && !defined(__MACH__)
+#if !defined(__MACH__)
 // NOTE!!! For some reason memalign is not included for Linux builds in stdlib.h
 #include <malloc.h>
 #endif
-
-#if defined __WINDOWS_BUILD__
-
-// Include the posix IO
-#include <fcntl.h>
-#include <io.h>
-
-#include "dlfcn_win_stub.h"
-
-// Definition of the helper stats check macros for Windows
-#ifndef S_ISLNK
-#define S_ISLNK(mode) FALSE
-#endif
-
-#ifndef S_ISDIR
-#define S_ISDIR(mode) (((mode) &S_IFMT) == S_IFDIR)
-#endif
-
-#ifndef S_ISREG
-#define S_ISREG(mode) (((mode) &S_IFMT) == S_IFREG)
-#endif
-
-// Definition of the mkdir for Windows with 1 param
-#define GLOBAL_MKDIR(p1, p2) _mkdir(p1)
-
-// Definition of the case insensitive string compare
-#define GLOBAL_STRCMPI  _strcmpi
-#define GLOBAL_STRNCMPI _strnicmp
-
-#if defined(__MINGW64__) || defined(__MINGW32__)
-#define GLOBAL_RMDIR rmdir
-#define GLOBAL_STAT  stat
-
-// Typedef stat structure
-typedef struct stat STAT_STRUCT;
-#else
-// Definition of posix APIs for Windows
-#define GLOBAL_RMDIR _rmdir
-#define GLOBAL_STAT  _stat
-
-// Typedef stat structure
-typedef struct _stat STAT_STRUCT;
-#endif
-
-// Definition of the static initializers
-#define GLOBAL_MUTEX_INIT           MUTEX_CREATE(FALSE)
-#define GLOBAL_MUTEX_INIT_RECURSIVE MUTEX_CREATE(TRUE)
-#define GLOBAL_CVAR_INIT            CVAR_CREATE()
-
-#else
 
 #include <dlfcn.h>
 
@@ -579,14 +449,14 @@ typedef struct _stat STAT_STRUCT;
 #include <sys/prctl.h>
 #endif
 
-// Definition of the mkdir for non-Windows platforms with 2 params
+// Definition of the mkdir wrapper
 #define GLOBAL_MKDIR(p1, p2) mkdir((p1), (p2))
 
 // Definition of the case insensitive string compare
 #define GLOBAL_STRCMPI       strcasecmp
 #define GLOBAL_STRNCMPI      strncasecmp
 
-// Definition of posix API for non-Windows platforms
+// Definition of POSIX filesystem APIs
 #define GLOBAL_RMDIR         rmdir
 #define GLOBAL_STAT          stat
 
@@ -612,8 +482,6 @@ typedef struct stat STAT_STRUCT;
 
 #define GLOBAL_MUTEX_INIT PTHREAD_MUTEX_INITIALIZER
 #define GLOBAL_CVAR_INIT  PTHREAD_COND_INITIALIZER
-
-#endif
 
 //
 // Allocator function definitions
@@ -692,8 +560,6 @@ typedef struct tm* (*getTmTime)(const time_t*);
 //
 // Default time library functions
 //
-#define TIME_DIFF_UNIX_WINDOWS_TIME 116444736000000000ULL
-
 PUBLIC_API UINT64 defaultGetTime();
 
 //
@@ -701,7 +567,6 @@ PUBLIC_API UINT64 defaultGetTime();
 // safe impl.  This provides that by wrapping the gmtime call around
 // a global mutex specific for gmtime calls.  All instances of GMTIME
 // can be safely replaced with the new GMTIME_THREAD_SAFE.
-// On Windows gmtime is threadsafe so no impact there.
 //
 PUBLIC_API struct tm* defaultGetThreadSafeTmTime(const time_t*);
 
@@ -944,18 +809,10 @@ extern PUBLIC_API atomicXor globalAtomicXor;
 #define FEOF feof
 #endif
 #ifndef FSEEK
-#if defined _WIN32 || defined _WIN64
-#define FSEEK _fseeki64
-#else
 #define FSEEK fseek
 #endif
-#endif
 #ifndef FTELL
-#if defined _WIN32 || defined _WIN64
-#define FTELL _ftelli64
-#else
 #define FTELL ftell
-#endif
 #endif
 #ifndef FREMOVE
 #define FREMOVE remove
@@ -997,13 +854,8 @@ extern PUBLIC_API atomicXor globalAtomicXor;
 #define FSCANF fscanf
 #endif
 
-#if defined _WIN32 || defined _WIN64 || defined __CYGWIN__
-#define FPATHSEPARATOR     '\\'
-#define FPATHSEPARATOR_STR "\\"
-#else
 #define FPATHSEPARATOR     '/'
 #define FPATHSEPARATOR_STR "/"
-#endif
 //
 // String to integer conversion
 //
@@ -1034,11 +886,7 @@ extern PUBLIC_API atomicXor globalAtomicXor;
 #define STRFTIME    strftime
 #define GMTIME      gmtime
 
-#if defined _WIN32 || defined _WIN64 || defined __CYGWIN__
-#define GMTIME_THREAD_SAFE GMTIME
-#else
 #define GMTIME_THREAD_SAFE globalGetThreadSafeTmTime
-#endif
 
 //
 // Mutex functionality

@@ -83,38 +83,6 @@ VOID fileLoggerLogPrintFn(UINT32 level, PCHAR tag, PCHAR fmt, ...)
         }
 
         if (levelLoggerParameters != NULL) {
-#if defined _WIN32 || defined _WIN64
-            // On mingw, vsnprintf has a bug where if the string length is greater than the buffer
-            // size it would just return -1.
-
-            va_start(valist, fmt);
-            // _vscprintf give the resulting string length
-            offset = _vscprintf(logFmtString, valist);
-            va_end(valist);
-            if (offset > 0 && levelLoggerParameters->currentOffset + offset >= levelLoggerParameters->stringBufferLen) {
-                status = flushLogToFile(levelLoggerParameters);
-                if (STATUS_FAILED(status)) {
-                    PRINTF("flush log to file failed with 0x%08x\n", status);
-                }
-            }
-            // even if flushLogToFile failed, currentOffset will still be reset to 0
-            // _vsnprintf truncates the string if it is larger than buffer
-            va_start(valist, fmt);
-            offset = _vsnprintf(levelLoggerParameters->stringBuffer + levelLoggerParameters->currentOffset,
-                                levelLoggerParameters->stringBufferLen - levelLoggerParameters->currentOffset, logFmtString, valist);
-            va_end(valist);
-
-            // truncation happened
-            if (offset == -1) {
-                PRINTF("truncating log message as it can't fit into string buffer\n");
-                offset = (INT32) levelLoggerParameters->stringBufferLen - 1;
-            } else if (offset < 0) {
-                // something went wrong
-                PRINTF("_vsnprintf failed\n");
-                offset = 0; // shouldnt cause any change to gFileLogger->currentOffset
-            }
-#else
-
             va_start(valist, fmt);
             offset = vsnprintf(levelLoggerParameters->stringBuffer + levelLoggerParameters->currentOffset,
                                levelLoggerParameters->stringBufferLen - levelLoggerParameters->currentOffset, logFmtString, valist);
@@ -147,8 +115,6 @@ VOID fileLoggerLogPrintFn(UINT32 level, PCHAR tag, PCHAR fmt, ...)
                 PRINTF("vsnprintf failed here\n");
                 offset = 0; // shouldn't cause any change to gFileLogger->currentOffset
             }
-
-#endif
             levelLoggerParameters->currentOffset += offset;
             if (level == gFileLogger->filterLevel) {
                 gFileLogger->levelLogger = *levelLoggerParameters;

@@ -14,8 +14,6 @@ PVOID defaultMemAlignAlloc(SIZE_T size, SIZE_T alignment)
     // On Mac allocations are 16 byte aligned. There is hardly an equivalent anyway
     UNUSED_PARAM(alignment);
     return malloc(size);
-#elif defined(_MSC_VER) || defined(__MINGW64__) || defined(__MINGW32__)
-    return _aligned_malloc(size, alignment);
 #else
     return memalign(size, alignment);
 #endif

@@ -13,17 +13,6 @@ extern "C" {
 #include "com/amazonaws/kinesis/video/utils/Include.h"
 
 /**
- * Thread wrapper for Windows
- */
-typedef struct {
-    // Stored routine
-    startRoutine storedStartRoutine;
-
-    // Original arguments
-    PVOID storedArgs;
-} WindowsThreadRoutineWrapper, *PWindowsThreadRoutineWrapper;
-
-/**
  * Internal String operations
  */
 STATUS strtoint(PCHAR, PCHAR, UINT32, PUINT64, PBOOL);

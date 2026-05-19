@@ -26,10 +26,7 @@ STATUS readFile(PCHAR filePath, BOOL binMode, PBYTE pBuffer, PUINT64 pSize)
 
     // Get the size of the file
 
-    // Use Windows-specific _fseeki64 and _ftelli64 as the traditional fseek and ftell are non-compliant on systems that do not provide
-    // the same guarantees as POSIX. On these systems, setting the file position indicator to the
-    // end of the file using fseek() is not guaranteed to work for a binary stream, and consequently,
-    // the amount of memory allocated may be incorrect, leading to a potential vulnerability.
+    // POSIX-compatible file positioning is required by this SDK.
     FSEEK(fp, 0, SEEK_END);
     fileLen = FTELL(fp);
 
@@ -94,10 +91,7 @@ STATUS readFileSegment(PCHAR filePath, BOOL binMode, PBYTE pBuffer, UINT64 offse
 
     // Get the size of the file
 
-    // Use Windows-specific _fseeki64 and _ftelli64 as the traditional fseek and ftell are non-compliant on systems that do not provide
-    // the same guarantees as POSIX. On these systems, setting the file position indicator to the
-    // end of the file using fseek() is not guaranteed to work for a binary stream, and consequently,
-    // the amount of memory allocated may be incorrect, leading to a potential vulnerability.
+    // POSIX-compatible file positioning is required by this SDK.
     FSEEK(fp, 0, SEEK_END);
     fileLen = FTELL(fp);
 
@@ -283,32 +277,12 @@ STATUS setFileLength(PCHAR filePath, UINT64 length)
 {
     ENTERS();
     STATUS retStatus = STATUS_SUCCESS;
-    INT32 retVal, errCode, fileDesc;
+    INT32 retVal, errCode;
 
     CHK(filePath != NULL, STATUS_NULL_ARG);
 
-#if defined __WINDOWS_BUILD__
-    fileDesc = _open(filePath, _O_BINARY | _O_RANDOM | _O_RDWR, 0);
-
-    if (fileDesc != -1) {
-        retVal = _chsize_s(fileDesc, length);
-
-        if (retVal != 0) {
-            retVal = -1;
-            errCode = errno;
-        }
-
-        _close(fileDesc);
-    } else {
-        retVal = -1;
-        errCode = errno;
-    }
-
-#else
-    UNUSED_PARAM(fileDesc);
     retVal = truncate(filePath, length);
     errCode = errno;
-#endif
 
     if (retVal == -1) {
         switch (errCode) {

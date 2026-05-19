@@ -13,8 +13,6 @@ extern "C" {
 #else
 #include "AtomicsGnuOld.h"
 #endif /* __ATOMIC_RELAXED */
-#elif defined(_MSC_VER)
-#include "AtomicsMsvc.h"
 #else
 #error No atomics implementation for your compiler is available
 #endif

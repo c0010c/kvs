@@ -3,8 +3,6 @@
 getTime globalGetTime = defaultGetTime;
 getTime globalGetRealTime = defaultGetTime;
 
-#if !(defined _WIN32 || defined _WIN64 || defined __CYGWIN__)
-
 getTmTime globalGetThreadSafeTmTime = defaultGetThreadSafeTmTime;
 pthread_mutex_t globalGmTimeMutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -16,7 +14,6 @@ struct tm* defaultGetThreadSafeTmTime(const time_t* timer)
     pthread_mutex_unlock(&globalGmTimeMutex);
     return retVal;
 }
-#endif
 
 STATUS generateTimestampStrInMilliseconds(PCHAR formatStr, PCHAR pDestBuffer, UINT32 destBufferLen, PUINT32 pFormattedStrLen)
 {
@@ -28,29 +25,7 @@ STATUS generateTimestampStrInMilliseconds(PCHAR formatStr, PCHAR pDestBuffer, UI
     CHK(pDestBuffer != NULL && pFormattedStrLen != NULL, STATUS_NULL_ARG);
     CHK(STRNLEN(formatStr, MAX_TIMESTAMP_FORMAT_STR_LEN + 1) <= MAX_TIMESTAMP_FORMAT_STR_LEN, STATUS_MAX_TIMESTAMP_FORMAT_STR_LEN_EXCEEDED);
 
-#if defined _WIN32 || defined _WIN64
-    FILETIME fileTime;
-    GetSystemTimeAsFileTime(&fileTime);
-
-    // Convert the file time to 100-nanosecond intervals (since January 1, 1601)
-    ULARGE_INTEGER uli;
-    uli.LowPart = fileTime.dwLowDateTime;
-    uli.HighPart = fileTime.dwHighDateTime;
-    ULONGLONG fileTime100ns = uli.QuadPart;
-    fileTime100ns -= TIME_DIFF_UNIX_WINDOWS_TIME;
-
-    // Convert to milliseconds
-    ULONGLONG milliseconds100ns = fileTime100ns / 10000;
-
-    // Convert milliseconds to time_t
-    time_t seconds = milliseconds100ns / 1000;
-
-    // Convert time_t to UTC tm struct
-    timeinfo = GMTIME_THREAD_SAFE(&seconds);
-
-    millisecondVal = milliseconds100ns % 1000;
-
-#elif defined __MACH__ || defined __CYGWIN__
+#if defined __MACH__
     struct timeval tv;
     gettimeofday(&tv, NULL); // Get current time
 
@@ -107,12 +82,7 @@ CleanUp:
 
 UINT64 defaultGetTime()
 {
-#if defined _WIN32 || defined _WIN64
-    FILETIME fileTime;
-    GetSystemTimeAsFileTime(&fileTime);
-
-    return ((((UINT64) fileTime.dwHighDateTime << 32) | fileTime.dwLowDateTime) - TIME_DIFF_UNIX_WINDOWS_TIME);
-#elif defined __MACH__ || defined __CYGWIN__
+#if defined __MACH__
     struct timeval nowTime;
     if (0 != gettimeofday(&nowTime, NULL)) {
         return 0;
