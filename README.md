@@ -18,6 +18,8 @@ The SDK is responsible for:
 
 ## Build
 
+本 SDK 仅支持 POSIX 平台，包括 Linux、macOS 以及具备 POSIX 网络和线程接口的类 Unix/嵌入式环境。Windows 平台已不再支持；在 Windows 上运行 CMake 配置会直接失败。
+
 Default configuration builds only the transport library:
 
 ```sh
@@ -41,7 +43,7 @@ Core dependency set:
 - OpenSSL or MbedTLS
 - libsrtp2
 - usrsctp
-- pthreads/platform socket support
+- POSIX threads and socket APIs, including `getifaddrs`, `poll`, and `socketpair`
 - Producer-C PIC utility libraries used by this codebase
 
 `libwebsockets` is not a core dependency. It is only used by the optional WebSocket signaling example.

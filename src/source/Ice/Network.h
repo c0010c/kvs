@@ -35,18 +35,11 @@ extern "C" {
 #define NO_SIGNAL_SEND MSG_NOSIGNAL
 #endif
 
-// Some systems, such as Windows, do not have this value
 #ifndef EAI_SYSTEM
 #define EAI_SYSTEM -11
 #endif
 
-// Windows uses EWOULDBLOCK (WSAEWOULDBLOCK) to indicate connection attempt
-// cannot be completed immediately, whereas POSIX uses EINPROGRESS.
-#ifdef _WIN32
-#define KVS_SOCKET_IN_PROGRESS EWOULDBLOCK
-#else
 #define KVS_SOCKET_IN_PROGRESS EINPROGRESS
-#endif
 
 typedef enum {
     KVS_SOCKET_PROTOCOL_NONE,
@@ -155,11 +148,7 @@ INT32 getErrorCode(VOID);
  */
 PCHAR getErrorString(INT32);
 
-#ifdef _WIN32
-#define POLL WSAPoll
-#else
 #define POLL poll
-#endif
 
 #ifdef __cplusplus
 }

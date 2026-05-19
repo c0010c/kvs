@@ -10,17 +10,6 @@ Main internal include file
 extern "C" {
 #endif
 
-#ifdef _WIN32
-#include <winsock2.h>
-#include <iphlpapi.h>
-#include <ws2tcpip.h>
-
-#ifndef MSG_NOSIGNAL
-#define MSG_NOSIGNAL 0
-#endif
-
-#endif
-
 ////////////////////////////////////////////////////
 // Project include files
 ////////////////////////////////////////////////////
@@ -54,7 +43,6 @@ extern "C" {
 #define INET6 1
 #include <usrsctp.h>
 
-#if !defined __WINDOWS_BUILD__
 #include <signal.h>
 #include <sys/types.h>
 #ifdef HAVE_IFADDRS_H
@@ -69,7 +57,6 @@ extern "C" {
 #include <netinet/tcp.h>
 #ifdef HAVE_POLL_H
 #include <poll.h>
-#endif
 #endif
 
 // Max uFrag and uPwd length as documented in https://tools.ietf.org/html/rfc5245#section-15.4

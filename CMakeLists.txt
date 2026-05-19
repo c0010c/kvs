@@ -7,6 +7,10 @@ include(CheckFunctionExists)
 # The version MUST be updated before every release
 project(KinesisVideoWebRTCClient VERSION 1.18.1 LANGUAGES C)
 
+if(WIN32)
+  message(FATAL_ERROR "Windows is no longer supported. This SDK requires a POSIX platform.")
+endif()
+
 # User Flags
 option(ADD_MUCLIBC "Add -muclibc c flag" OFF)
 option(BUILD_DEPENDENCIES "Whether or not to build depending libraries from source" ON)
@@ -34,11 +38,6 @@ option(MEMORY_SANITIZER "Build with MemorySanitizer." OFF)
 option(THREAD_SANITIZER "Build with ThreadSanitizer." OFF)
 option(UNDEFINED_BEHAVIOR_SANITIZER "Build with UndefinedBehaviorSanitizer." OFF)
 option(LINK_PROFILER "Link gperftools profiler" OFF)
-
-if(WIN32)
-  set(EXT_PTHREAD_INCLUDE_DIR "" CACHE PATH "Path to the PThread dir")
-  set(EXT_PTHREAD_LIBRARIES "" CACHE FILEPATH "Path to PThread libraries")
-endif()
 
 if(NOT CMAKE_BUILD_TYPE)
   message(STATUS "Setting CMAKE_BUILD_TYPE to Release by default")
@@ -73,7 +72,6 @@ else()
   set(OPEN_SRC_INSTALL_PREFIX ${OPEN_SRC_INSTALL_PREFIX} CACHE PATH "Libraries will be downloaded and built in this directory.")
 endif()
 
-if(NOT WIN32)
 CHECK_INCLUDE_FILES(ifaddrs.h       KVSWEBRTC_HAVE_IFADDRS_H)
 if(NOT KVSWEBRTC_HAVE_IFADDRS_H)
   message(FATAL_ERROR "Platform should support the ifaddrs interface.")
@@ -87,15 +85,18 @@ endif()
 
 # Check for poll.h
 CHECK_INCLUDE_FILES(poll.h HAVE_POLL_H)
-if (HAVE_POLL_H)
+if(NOT HAVE_POLL_H)
+  message(FATAL_ERROR "Platform should support poll.h.")
+else()
   add_definitions(-DHAVE_POLL_H=1)
 endif()
 
 # Check for socketpair availability
 CHECK_FUNCTION_EXISTS(socketpair HAVE_SOCKETPAIR)
-if (HAVE_SOCKETPAIR)
+if(NOT HAVE_SOCKETPAIR)
+  message(FATAL_ERROR "Platform should support socketpair API.")
+else()
   add_definitions(-DHAVE_SOCKETPAIR=1)
-endif()
 endif()
 
 set(CMAKE_MACOSX_RPATH TRUE)
@@ -107,14 +108,10 @@ endif()
 
 
 # static settings
-if(BUILD_STATIC_LIBS OR WIN32)
+if(BUILD_STATIC_LIBS)
   set(LINKAGE STATIC)
   # Force CMake to find static libs
-  if(WIN32)
-    SET(CMAKE_FIND_LIBRARY_SUFFIXES .lib .a ${CMAKE_FIND_LIBRARY_SUFFIXES})
-  else()
-    SET(CMAKE_FIND_LIBRARY_SUFFIXES .a ${CMAKE_FIND_LIBRARY_SUFFIXES})
-  endif()
+  SET(CMAKE_FIND_LIBRARY_SUFFIXES .a ${CMAKE_FIND_LIBRARY_SUFFIXES})
 else()
   set(LINKAGE SHARED)
 endif()
@@ -405,10 +402,6 @@ target_link_libraries(
           ${GPERFTOOLS_MALLOC_LIBRARIES}
           ${GPERFTOOLS_PROFILER_LIBRARIES}
           ${EXTRA_DEPS})
-
-if (WIN32)
-  target_link_libraries(kvsWebrtcClient PRIVATE "Ws2_32" "iphlpapi")
-endif()
 
 if(COMPILER_WARNINGS)
   target_compile_options(kvsWebrtcClient PUBLIC -Wall -Werror -pedantic -Wextra -Wno-unknown-warning-option)

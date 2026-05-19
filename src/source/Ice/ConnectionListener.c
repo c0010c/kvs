@@ -66,7 +66,6 @@ STATUS freeConnectionListener(PConnectionListener* ppConnectionListener)
         threadId = pConnectionListener->receiveDataRoutine;
         MUTEX_UNLOCK(pConnectionListener->lock);
 
-        // TODO add support for windows socketpair
         // This writes to the socketpair, kicking the POLL() out early,
         // otherwise wait for the POLL to timeout
 #if defined(HAVE_SOCKETPAIR)
@@ -81,7 +80,6 @@ STATUS freeConnectionListener(PConnectionListener* ppConnectionListener)
         MUTEX_FREE(pConnectionListener->lock);
     }
 
-    // TODO add support for windows socketpair
 #if defined(HAVE_SOCKETPAIR)
     if (pConnectionListener->kickSocket[CONNECTION_LISTENER_KICK_SOCKET_LISTEN] != -1) {
         closeSocket(pConnectionListener->kickSocket[CONNECTION_LISTENER_KICK_SOCKET_LISTEN]);
@@ -304,7 +302,6 @@ PVOID connectionListenerReceiveDataRoutine(PVOID arg)
         MUTEX_UNLOCK(pConnectionListener->lock);
         retval = 0;
         if (nfds != 0) {
-            // TODO add support for socketpair() in windows
             // This end of the socketpair has been added to the list of sockets polled
             // in order to have a way to end the poll early from the destructor
 #if defined(HAVE_SOCKETPAIR)

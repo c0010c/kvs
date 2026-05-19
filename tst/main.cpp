@@ -67,11 +67,7 @@ int main(int argc, char** argv)
 
         // Increase logging verbosity on retry
         if (trial >= 1) {
-#ifdef _WIN32
-            _putenv_s("AWS_KVS_LOG_LEVEL", "1");
-#else
             setenv("AWS_KVS_LOG_LEVEL", "1", 1);
-#endif
         }
 
         rc = RUN_ALL_TESTS();

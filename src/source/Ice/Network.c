@@ -11,13 +11,7 @@ STATUS getLocalhostIpAddresses(PKvsIpAddress destIpList, PUINT32 pDestIpListLen,
     UINT32 ipCount = 0, destIpListLen;
     BOOL filterSet = TRUE;
 
-#ifdef _WIN32
-    DWORD retWinStatus, sizeAAPointer;
-    PIP_ADAPTER_ADDRESSES adapterAddresses, aa = NULL;
-    PIP_ADAPTER_UNICAST_ADDRESS ua;
-#else
     struct ifaddrs *ifaddr = NULL, *ifa = NULL;
-#endif
     struct sockaddr_in* pIpv4Addr = NULL;
     struct sockaddr_in6* pIpv6Addr = NULL;
 
@@ -25,65 +19,6 @@ STATUS getLocalhostIpAddresses(PKvsIpAddress destIpList, PUINT32 pDestIpListLen,
     CHK(*pDestIpListLen != 0, STATUS_INVALID_ARG);
 
     destIpListLen = *pDestIpListLen;
-#ifdef _WIN32
-    retWinStatus = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, NULL, &sizeAAPointer);
-    CHK(retWinStatus == ERROR_BUFFER_OVERFLOW, STATUS_GET_LOCAL_IP_ADDRESSES_FAILED);
-
-    adapterAddresses = (PIP_ADAPTER_ADDRESSES) MEMALLOC(sizeAAPointer);
-
-    retWinStatus = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, adapterAddresses, &sizeAAPointer);
-    CHK(retWinStatus == ERROR_SUCCESS, STATUS_GET_LOCAL_IP_ADDRESSES_FAILED);
-
-    for (aa = adapterAddresses; aa != NULL && ipCount < destIpListLen; aa = aa->Next) {
-        // Skip inactive interfaces and loop back interfaces
-        if (aa->OperStatus == IfOperStatusUp && aa->IfType != IF_TYPE_SOFTWARE_LOOPBACK) {
-            char ifa_name[BUFSIZ];
-            MEMSET(ifa_name, 0, BUFSIZ);
-            WideCharToMultiByte(CP_ACP, 0, aa->FriendlyName, wcslen(aa->FriendlyName), ifa_name, BUFSIZ, NULL, NULL);
-
-            for (ua = aa->FirstUnicastAddress; ua != NULL; ua = ua->Next) {
-                if (filter != NULL) {
-                    DLOGI("Callback set to allow network interface filtering");
-                    // The callback evaluates to a FALSE if the application is interested in black listing an interface
-                    if (filter(customData, ifa_name) == FALSE) {
-                        filterSet = FALSE;
-                    } else {
-                        filterSet = TRUE;
-                    }
-                }
-
-                // If filter is set, ensure the details are collected for the interface
-                if (filterSet == TRUE) {
-                    int family = ua->Address.lpSockaddr->sa_family;
-
-                    if (family == AF_INET) {
-                        destIpList[ipCount].family = KVS_IP_FAMILY_TYPE_IPV4;
-                        destIpList[ipCount].port = 0;
-
-                        pIpv4Addr = (struct sockaddr_in*) (ua->Address.lpSockaddr);
-                        MEMCPY(destIpList[ipCount].address, &pIpv4Addr->sin_addr, IPV4_ADDRESS_LENGTH);
-                    } else {
-                        destIpList[ipCount].family = KVS_IP_FAMILY_TYPE_IPV6;
-                        destIpList[ipCount].port = 0;
-
-                        pIpv6Addr = (struct sockaddr_in6*) (ua->Address.lpSockaddr);
-                        // Ignore unspecified addres: the other peer can't use this address
-                        // Ignore link local: not very useful and will add work unnecessarily
-                        // Ignore site local: https://tools.ietf.org/html/rfc8445#section-5.1.1.1
-                        if (IN6_IS_ADDR_UNSPECIFIED(&pIpv6Addr->sin6_addr) || IN6_IS_ADDR_LINKLOCAL(&pIpv6Addr->sin6_addr) ||
-                            IN6_IS_ADDR_SITELOCAL(&pIpv6Addr->sin6_addr)) {
-                            continue;
-                        }
-                        MEMCPY(destIpList[ipCount].address, &pIpv6Addr->sin6_addr, IPV6_ADDRESS_LENGTH);
-                    }
-
-                    // in case of overfilling destIpList
-                    ipCount++;
-                }
-            }
-        }
-    }
-#else
     CHK(getifaddrs(&ifaddr) != -1, STATUS_GET_LOCAL_IP_ADDRESSES_FAILED);
     for (ifa = ifaddr; ifa != NULL && ipCount < destIpListLen; ifa = ifa->ifa_next) {
         if (ifa->ifa_addr != NULL && (ifa->ifa_flags & IFF_LOOPBACK) == 0 && // ignore loopback interface
@@ -128,19 +63,12 @@ STATUS getLocalhostIpAddresses(PKvsIpAddress destIpList, PUINT32 pDestIpListLen,
             }
         }
     }
-#endif
 
 CleanUp:
 
-#ifdef _WIN32
-    if (adapterAddresses != NULL) {
-        SAFE_MEMFREE(adapterAddresses);
-    }
-#else
     if (ifaddr != NULL) {
         freeifaddrs(ifaddr);
     }
-#endif
 
     if (pDestIpListLen != NULL) {
         *pDestIpListLen = ipCount;
@@ -194,16 +122,11 @@ STATUS createSocket(KVS_IP_FAMILY_TYPE familyType, KVS_SOCKET_PROTOCOL protocol,
 
     *pOutSockFd = (INT32) sockfd;
 
-#ifdef _WIN32
-    UINT32 nonblock = 1;
-    ioctlsocket(sockfd, FIONBIO, &nonblock);
-#else
     // Set the non-blocking mode for the socket
     flags = fcntl(sockfd, F_GETFL, 0);
     CHK_ERR(flags >= 0, STATUS_GET_SOCKET_FLAG_FAILED, "Failed to get the socket flags with system error %s", strerror(errno));
     CHK_ERR(0 <= fcntl(sockfd, F_SETFL, flags | O_NONBLOCK), STATUS_SET_SOCKET_FLAG_FAILED, "Failed to Set the socket flags with system error %s",
             strerror(errno));
-#endif
 
     // done at this point for UDP
     CHK(protocol == KVS_SOCKET_PROTOCOL_TCP, retStatus);
@@ -223,11 +146,7 @@ STATUS closeSocket(INT32 sockfd)
 {
     STATUS retStatus = STATUS_SUCCESS;
 
-#ifdef _WIN32
-    CHK_ERR(closesocket(sockfd) == 0, STATUS_CLOSE_SOCKET_FAILED, "Failed to close the socket %s", getErrorString(getErrorCode()));
-#else
     CHK_ERR(close(sockfd) == 0, STATUS_CLOSE_SOCKET_FAILED, "Failed to close the socket %s", strerror(errno));
-#endif
 
 CleanUp:
 
@@ -324,12 +243,10 @@ STATUS socketWrite(INT32 sockfd, const void* pBuffer, SIZE_T length)
 {
     STATUS retStatus = STATUS_SUCCESS;
     ssize_t ret = (ssize_t) length;
-#ifndef _WIN32
     if (ret != write(sockfd, pBuffer, length)) {
         DLOGW("write() failed to write over socket with errno %s", getErrorString(getErrorCode()));
         CHK(FALSE, STATUS_SOCKET_WRITE_FAILED);
     }
-#endif
 CleanUp:
     return retStatus;
 }
@@ -726,67 +643,12 @@ BOOL isSameIpAddress(PKvsIpAddress pAddr1, PKvsIpAddress pAddr2, BOOL checkPort)
     return ret;
 }
 
-#ifdef _WIN32
-INT32 getErrorCode(VOID)
-{
-    INT32 error = WSAGetLastError();
-    switch (error) {
-        case WSAEWOULDBLOCK:
-            error = EWOULDBLOCK;
-            break;
-        case WSAEINPROGRESS:
-            error = EINPROGRESS;
-            break;
-        case WSAEISCONN:
-            error = EISCONN;
-            break;
-        case WSAEINTR:
-            error = EINTR;
-            break;
-        default:
-            /* leave unchanged */
-            break;
-    }
-    return error;
-}
-#else
 INT32 getErrorCode(VOID)
 {
     return errno;
 }
-#endif
 
-#ifdef _WIN32
-PCHAR getErrorString(INT32 error)
-{
-    static CHAR buffer[1024];
-    switch (error) {
-        case EWOULDBLOCK:
-            error = WSAEWOULDBLOCK;
-            break;
-        case EINPROGRESS:
-            error = WSAEINPROGRESS;
-            break;
-        case EISCONN:
-            error = WSAEISCONN;
-            break;
-        case EINTR:
-            error = WSAEINTR;
-            break;
-        default:
-            /* leave unchanged */
-            break;
-    }
-    if (FormatMessage((FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS), NULL, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), buffer,
-                      SIZEOF(buffer), NULL) == 0) {
-        SNPRINTF(buffer, SIZEOF(buffer), "error code %d", error);
-    }
-
-    return buffer;
-}
-#else
 PCHAR getErrorString(INT32 error)
 {
     return strerror(error);
 }
-#endif
