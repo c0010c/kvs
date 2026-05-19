@@ -44,9 +44,11 @@ Core dependency set:
 - libsrtp2
 - usrsctp
 - POSIX threads and socket APIs, including `getifaddrs`, `poll`, and `socketpair`
-- Producer-C PIC utility libraries used by this codebase
+- Built-in PIC compatibility utilities vendored in this repository
 
 `libwebsockets` is not a core dependency. It is only used by the optional WebSocket signaling example.
+
+The SDK no longer downloads or builds Producer-C/PIC as external dependencies. A vendored PIC compatibility layer remains in the repository to preserve source compatibility while the transport stack is migrated to SDK-owned utilities.
 
 ## Examples
 

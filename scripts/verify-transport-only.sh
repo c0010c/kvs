@@ -25,6 +25,11 @@ if rg -n 'pkg_check_modules\s*\(\s*LIBWEBSOCKETS|build_dependency\s*\(\s*websock
     fail "core CMake still requires libwebsockets"
 fi
 
+producer_pic_pattern='amazon-kinesis-video-streams-producer''-c|amazon-kinesis-video-streams-pic\.git|build_dependency\s*\(\s*kvsCommon''Lws|kvsCommon''Lws'
+if rg -n "$producer_pic_pattern" CMakeLists.txt CMake README.md; then
+    fail "Producer-C/PIC external dependency entry points are still present"
+fi
+
 if rg -n 'SignalingClient|SIGNALING_CHANNEL|ChannelInfo|signalingClient|AwsCredential|createSignaling|freeSignaling' src/include; then
     fail "public headers still expose AWS KVS signaling APIs or types"
 fi
