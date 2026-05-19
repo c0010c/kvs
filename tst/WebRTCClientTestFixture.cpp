@@ -34,8 +34,7 @@ CleanUp:
 }
 
 WebRtcClientTestBase::WebRtcClientTestBase()
-    : mSignalingClientHandle(INVALID_SIGNALING_CLIENT_HANDLE_VALUE), mAccessKey(NULL), mSecretKey(NULL), mSessionToken(NULL), mRegion(NULL),
-      mCaCertPath(NULL), mAccessKeyIdSet(FALSE)
+    : mRegion(NULL), mCaCertPath(NULL)
 {
     // Initialize the endianness of the library
     initializeEndianness();
@@ -69,13 +68,6 @@ void WebRtcClientTestBase::SetUp()
         DLOGE("Test initKvsWebRtc FAILED!!!!");
     }
 
-    if (NULL != (mAccessKey = getenv(ACCESS_KEY_ENV_VAR))) {
-        mAccessKeyIdSet = TRUE;
-    }
-
-    mSecretKey = getenv(SECRET_KEY_ENV_VAR);
-    mSessionToken = getenv(SESSION_TOKEN_ENV_VAR);
-
     if (NULL == (mRegion = getenv(DEFAULT_REGION_ENV_VAR))) {
         mRegion = TEST_DEFAULT_REGION;
     }
@@ -84,26 +76,6 @@ void WebRtcClientTestBase::SetUp()
         mCaCertPath = (PCHAR) DEFAULT_KVS_CACERT_PATH;
     }
 
-    if (mAccessKey) {
-        ASSERT_EQ(STATUS_SUCCESS,
-                  createStaticCredentialProvider(mAccessKey, 0, mSecretKey, 0, mSessionToken, 0, MAX_UINT64, &mTestCredentialProvider));
-    } else {
-        mTestCredentialProvider = nullptr;
-    }
-
-    // Prepare the test channel name by prefixing with test channel name
-    // and generating random chars replacing a potentially bad characters with '.'
-    STRCPY(mChannelName, TEST_SIGNALING_CHANNEL_NAME);
-    UINT32 testNameLen = STRLEN(TEST_SIGNALING_CHANNEL_NAME);
-    const UINT32 randSize = 16;
-
-    PCHAR pCur = &mChannelName[testNameLen];
-
-    for (UINT32 i = 0; i < randSize; i++) {
-        *pCur++ = SIGNALING_VALID_NAME_CHARS[RAND() % (ARRAY_SIZE(SIGNALING_VALID_NAME_CHARS) - 1)];
-    }
-
-    *pCur = '\0';
 }
 
 void WebRtcClientTestBase::TearDown()
@@ -113,8 +85,6 @@ void WebRtcClientTestBase::TearDown()
     deinitKvsWebRtc();
     // Need this sleep for threads in threadpool to close
     THREAD_SLEEP(400 * HUNDREDS_OF_NANOS_IN_A_MILLISECOND);
-
-    freeStaticCredentialProvider(&mTestCredentialProvider);
 
     EXPECT_EQ(STATUS_SUCCESS, RESET_INSTRUMENTED_ALLOCATORS());
 }
@@ -279,25 +249,7 @@ void WebRtcClientTestBase::addTrackToPeerConnection(PRtcPeerConnection pRtcPeerC
 
 void WebRtcClientTestBase::getIceServers(PRtcConfiguration pRtcConfiguration)
 {
-    UINT32 i, j, iceConfigCount, uriCount;
-    PIceConfigInfo pIceConfigInfo;
-
-    // Assume signaling client is already created
-    EXPECT_EQ(STATUS_SUCCESS, signalingClientGetIceConfigInfoCount(mSignalingClientHandle, &iceConfigCount));
-
-    // Set the  STUN server
     SNPRINTF(pRtcConfiguration->iceServers[0].urls, MAX_ICE_CONFIG_URI_LEN, KINESIS_VIDEO_STUN_URL, TEST_DEFAULT_REGION, TEST_DEFAULT_STUN_URL_POSTFIX);
-
-    for (uriCount = 0, i = 0; i < iceConfigCount; i++) {
-        EXPECT_EQ(STATUS_SUCCESS, signalingClientGetIceConfigInfo(mSignalingClientHandle, i, &pIceConfigInfo));
-        for (j = 0; j < pIceConfigInfo->uriCount; j++) {
-            STRNCPY(pRtcConfiguration->iceServers[uriCount + 1].urls, pIceConfigInfo->uris[j], MAX_ICE_CONFIG_URI_LEN);
-            STRNCPY(pRtcConfiguration->iceServers[uriCount + 1].credential, pIceConfigInfo->password, MAX_ICE_CONFIG_CREDENTIAL_LEN);
-            STRNCPY(pRtcConfiguration->iceServers[uriCount + 1].username, pIceConfigInfo->userName, MAX_ICE_CONFIG_USER_NAME_LEN);
-
-            uriCount++;
-        }
-    }
 }
 
 PCHAR WebRtcClientTestBase::GetTestName()

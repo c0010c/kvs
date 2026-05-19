@@ -435,78 +435,6 @@ extern "C" {
 /*!@} */
 
 /////////////////////////////////////////////////////
-/// Signaling related status codes
-/////////////////////////////////////////////////////
-
-/*! \addtogroup SignalingStatusCodes
- * WEBRTC Signaling related codes. Values are derived from STATUS_SIGNALING_BASE (0x5d000000)
- *  @{
- */
-#define STATUS_SIGNALING_BASE                                      STATUS_RTP_BASE + 0x01000000
-#define STATUS_SIGNALING_INVALID_READY_STATE                       STATUS_SIGNALING_BASE + 0x00000001
-#define STATUS_SIGNALING_GET_TOKEN_CALL_FAILED                     STATUS_SIGNALING_BASE + 0x00000002
-#define STATUS_SIGNALING_DESCRIBE_CALL_FAILED                      STATUS_SIGNALING_BASE + 0x00000003
-#define STATUS_SIGNALING_CREATE_CALL_FAILED                        STATUS_SIGNALING_BASE + 0x00000004
-#define STATUS_SIGNALING_GET_ENDPOINT_CALL_FAILED                  STATUS_SIGNALING_BASE + 0x00000005
-#define STATUS_SIGNALING_GET_ICE_CONFIG_CALL_FAILED                STATUS_SIGNALING_BASE + 0x00000006
-#define STATUS_SIGNALING_READY_CALLBACK_FAILED                     STATUS_SIGNALING_BASE + 0x00000007
-#define STATUS_SIGNALING_CONNECT_CALL_FAILED                       STATUS_SIGNALING_BASE + 0x00000008
-#define STATUS_SIGNALING_CONNECTED_CALLBACK_FAILED                 STATUS_SIGNALING_BASE + 0x00000009
-#define STATUS_SIGNALING_INVALID_CHANNEL_INFO_VERSION              STATUS_SIGNALING_BASE + 0x0000000A
-#define STATUS_SIGNALING_INVALID_SIGNALING_CALLBACKS_VERSION       STATUS_SIGNALING_BASE + 0x0000000B
-#define STATUS_SIGNALING_INVALID_CHANNEL_NAME_LENGTH               STATUS_SIGNALING_BASE + 0x0000000C
-#define STATUS_SIGNALING_INVALID_CHANNEL_ARN_LENGTH                STATUS_SIGNALING_BASE + 0x0000000D
-#define STATUS_SIGNALING_INVALID_REGION_LENGTH                     STATUS_SIGNALING_BASE + 0x0000000E
-#define STATUS_SIGNALING_INVALID_CPL_LENGTH                        STATUS_SIGNALING_BASE + 0x0000000F
-#define STATUS_SIGNALING_INVALID_CERTIFICATE_PATH_LENGTH           STATUS_SIGNALING_BASE + 0x00000010
-#define STATUS_SIGNALING_INVALID_AGENT_POSTFIX_LENGTH              STATUS_SIGNALING_BASE + 0x00000011
-#define STATUS_SIGNALING_INVALID_AGENT_LENGTH                      STATUS_SIGNALING_BASE + 0x00000012
-#define STATUS_SIGNALING_INVALID_KMS_KEY_LENGTH                    STATUS_SIGNALING_BASE + 0x00000013
-#define STATUS_SIGNALING_LWS_CREATE_CONTEXT_FAILED                 STATUS_SIGNALING_BASE + 0x00000014
-#define STATUS_SIGNALING_LWS_CLIENT_CONNECT_FAILED                 STATUS_SIGNALING_BASE + 0x00000015
-#define STATUS_SIGNALING_CHANNEL_BEING_DELETED                     STATUS_SIGNALING_BASE + 0x00000016
-#define STATUS_SIGNALING_INVALID_CLIENT_INFO_VERSION               STATUS_SIGNALING_BASE + 0x00000017
-#define STATUS_SIGNALING_INVALID_CLIENT_INFO_CLIENT_LENGTH         STATUS_SIGNALING_BASE + 0x00000018
-#define STATUS_SIGNALING_MAX_ICE_CONFIG_COUNT                      STATUS_SIGNALING_BASE + 0x00000019
-#define STATUS_SIGNALING_MAX_ICE_URI_COUNT                         STATUS_SIGNALING_BASE + 0x0000001A
-#define STATUS_SIGNALING_MAX_ICE_URI_LEN                           STATUS_SIGNALING_BASE + 0x0000001B
-#define STATUS_SIGNALING_NO_CONFIG_SPECIFIED                       STATUS_SIGNALING_BASE + 0x0000001C
-#define STATUS_SIGNALING_INVALID_ICE_CONFIG_INFO_VERSION           STATUS_SIGNALING_BASE + 0x0000001D
-#define STATUS_SIGNALING_NO_CONFIG_URI_SPECIFIED                   STATUS_SIGNALING_BASE + 0x0000001E
-#define STATUS_SIGNALING_NO_ARN_RETURNED_ON_CREATE                 STATUS_SIGNALING_BASE + 0x0000001F
-#define STATUS_SIGNALING_MISSING_ENDPOINTS_IN_GET_ENDPOINT         STATUS_SIGNALING_BASE + 0x00000020
-#define STATUS_SIGNALING_INVALID_MESSAGE_TYPE                      STATUS_SIGNALING_BASE + 0x00000021
-#define STATUS_SIGNALING_INVALID_SIGNALING_MESSAGE_VERSION         STATUS_SIGNALING_BASE + 0x00000022
-#define STATUS_SIGNALING_NO_PEER_CLIENT_ID_IN_MESSAGE              STATUS_SIGNALING_BASE + 0x00000023
-#define STATUS_SIGNALING_MESSAGE_DELIVERY_FAILED                   STATUS_SIGNALING_BASE + 0x00000024
-#define STATUS_SIGNALING_MAX_MESSAGE_LEN_AFTER_ENCODING            STATUS_SIGNALING_BASE + 0x00000025
-#define STATUS_SIGNALING_RECEIVE_BINARY_DATA_NOT_SUPPORTED         STATUS_SIGNALING_BASE + 0x00000026
-#define STATUS_SIGNALING_RECEIVE_EMPTY_DATA_NOT_SUPPORTED          STATUS_SIGNALING_BASE + 0x00000027
-#define STATUS_SIGNALING_RECEIVED_MESSAGE_LARGER_THAN_MAX_DATA_LEN STATUS_SIGNALING_BASE + 0x00000028
-#define STATUS_SIGNALING_INVALID_PAYLOAD_LEN_IN_MESSAGE            STATUS_SIGNALING_BASE + 0x00000029
-#define STATUS_SIGNALING_NO_PAYLOAD_IN_MESSAGE                     STATUS_SIGNALING_BASE + 0x0000002A
-#define STATUS_SIGNALING_DUPLICATE_MESSAGE_BEING_SENT              STATUS_SIGNALING_BASE + 0x0000002B
-#define STATUS_SIGNALING_ICE_TTL_LESS_THAN_GRACE_PERIOD            STATUS_SIGNALING_BASE + 0x0000002C
-#define STATUS_SIGNALING_DISCONNECTED_CALLBACK_FAILED              STATUS_SIGNALING_BASE + 0x0000002D
-#define STATUS_SIGNALING_INVALID_MESSAGE_TTL_VALUE                 STATUS_SIGNALING_BASE + 0x0000002E
-#define STATUS_SIGNALING_ICE_CONFIG_REFRESH_FAILED                 STATUS_SIGNALING_BASE + 0x0000002F
-#define STATUS_SIGNALING_RECONNECT_FAILED                          STATUS_SIGNALING_BASE + 0x00000030
-#define STATUS_SIGNALING_DELETE_CALL_FAILED                        STATUS_SIGNALING_BASE + 0x00000031
-#define STATUS_SIGNALING_INVALID_METRICS_VERSION                   STATUS_SIGNALING_BASE + 0x00000032
-#define STATUS_SIGNALING_INVALID_CLIENT_INFO_CACHE_FILE_PATH_LEN   STATUS_SIGNALING_BASE + 0x00000033
-#define STATUS_SIGNALING_LWS_CALL_FAILED                           STATUS_SIGNALING_BASE + 0x00000034
-#define STATUS_SIGNALING_INVALID_STREAM_ARN_LENGTH                 STATUS_SIGNALING_BASE + 0x00000035
-#define STATUS_SIGNALING_MISMATCH_MEDIA_STORAGE_CONFIG             STATUS_SIGNALING_BASE + 0x00000036
-#define STATUS_SIGNALING_UPDATE_MEDIA_STORAGE_CONFIG               STATUS_SIGNALING_BASE + 0x00000037
-#define STATUS_SIGNALING_MEDIA_STORAGE_DISABLED                    STATUS_SIGNALING_BASE + 0x00000038
-#define STATUS_SIGNALING_INVALID_CHANNEL_ARN                       STATUS_SIGNALING_BASE + 0x00000039
-#define STATUS_SIGNALING_JOIN_SESSION_CALL_FAILED                  STATUS_SIGNALING_BASE + 0x0000004a
-#define STATUS_SIGNALING_JOIN_SESSION_CONNECTED_FAILED             STATUS_SIGNALING_BASE + 0x0000004b
-#define STATUS_SIGNALING_DESCRIBE_MEDIA_CALL_FAILED                STATUS_SIGNALING_BASE + 0x0000004c
-
-/*!@} */
-
-/////////////////////////////////////////////////////
 /// Peer connection related status codes
 /////////////////////////////////////////////////////
 
@@ -515,7 +443,7 @@ extern "C" {
  * (0x5e000000)
  *  @{
  */
-#define STATUS_PEERCONNECTION_BASE                                     STATUS_SIGNALING_BASE + 0x01000000
+#define STATUS_PEERCONNECTION_BASE                                     STATUS_RTP_BASE + 0x01000000
 #define STATUS_PEERCONNECTION_CREATE_ANSWER_WITHOUT_REMOTE_DESCRIPTION STATUS_PEERCONNECTION_BASE + 0x00000001
 #define STATUS_PEERCONNECTION_CODEC_INVALID                            STATUS_PEERCONNECTION_BASE + 0x00000002
 #define STATUS_PEERCONNECTION_CODEC_MAX_EXCEEDED                       STATUS_PEERCONNECTION_BASE + 0x00000003
@@ -578,18 +506,7 @@ extern "C" {
  */
 
 /**
- * Maximum allowed channel name length
- */
-#define MAX_CHANNEL_NAME_LEN 256
-
-/**
- * Maximum allowed signaling client ID length
- */
-#define MAX_SIGNALING_CLIENT_ID_LEN 256
-
-/**
  * Maximum allowed ICE configuration user name length
- * https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/API_AWSAcuitySignalingService_GetIceServerConfig.html#API_AWSAcuitySignalingService_GetIceServerConfig_RequestSyntax
  */
 #define MAX_ICE_CONFIG_USER_NAME_LEN 256
 
@@ -602,8 +519,6 @@ extern "C" {
 
 /**
  * Maximum allowed ICE configuration password length
- *
- * \sa https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/API_signaling_IceServer.html#KinesisVideo-Type-signaling_IceServer-Password
  */
 #define MAX_ICE_CONFIG_CREDENTIAL_LEN 256
 
@@ -613,36 +528,6 @@ extern "C" {
  * \sa MAX_ICE_CONFIG_USER_NAME_LEN
  */
 #define MAX_ICE_CONFIG_CREDENTIAL_BUFFER_LEN (MAX_ICE_CONFIG_CREDENTIAL_LEN + 1)
-
-/**
- * Maximum allowed signaling URI length
- */
-#define MAX_SIGNALING_ENDPOINT_URI_LEN 512
-
-/**
- * Maximum allowed Control Plane URI length
- */
-#define MAX_CONTROL_PLANE_URI_CHAR_LEN 256
-
-/**
- * Maximum allowed correlation ID length
- */
-#define MAX_CORRELATION_ID_LEN 256
-
-/**
- * Maximum allowed error string length
- */
-#define MAX_ERROR_TYPE_STRING_LEN 256
-
-/**
- * Maximum allowed code string length
- */
-#define MAX_STATUS_CODE_STRING_LEN 8
-
-/**
- * Maximum allowed message description length
- */
-#define MAX_MESSAGE_DESCRIPTION_LEN 1024
 
 /**
  * Maximum length of SDP member in RtcSessionDescriptionInit
@@ -679,10 +564,6 @@ extern "C" {
  */
 #define MAX_DATA_CHANNEL_PROTOCOL_LEN 255
 
-/**
- * Maximum length of signaling message
- */
-#define MAX_SIGNALING_MESSAGE_LEN 18750
 /*!@} */
 
 /////////////////////////////////////////////////////
@@ -699,41 +580,6 @@ extern "C" {
 #define PEER_CONNECTION_CURRENT_VERSION 0
 
 /**
- * Version of ChannelInfo structure
- */
-#define CHANNEL_INFO_CURRENT_VERSION 1
-
-/**
- * Version of SignalingClientInfo structure
- */
-#define SIGNALING_CLIENT_INFO_CURRENT_VERSION 2
-
-/**
- * Version of SignalingClientCallbacks structure
- */
-#define SIGNALING_CLIENT_CALLBACKS_CURRENT_VERSION 0
-
-/**
- * Version of signaling client
- */
-#define SIGNALING_CLIENT_CURRENT_VERSION 1
-
-/**
- * Version of SignalingChannelDescription structure
- */
-#define SIGNALING_CHANNEL_DESCRIPTION_CURRENT_VERSION 0
-
-/**
- * Version of IceConfigInfo structure
- */
-#define SIGNALING_ICE_CONFIG_INFO_CURRENT_VERSION 0
-
-/**
- * Version of SignalingMessage structure
- */
-#define SIGNALING_MESSAGE_CURRENT_VERSION 0
-
-/**
  * Version of RtcIceMetrics structure
  */
 #define RTC_ICE_METRICS_CURRENT_VERSION 0
@@ -742,11 +588,6 @@ extern "C" {
  * Version of RtcStreamMetrics structure
  */
 #define RTC_STREAM_METRICS_CURRENT_VERSION 0
-
-/**
- * Version of SignalingClientMetrics structure
- */
-#define SIGNALING_CLIENT_METRICS_CURRENT_VERSION 1
 
 /**
  * Version of PeerConnectionMetrics structure
@@ -795,31 +636,6 @@ extern "C" {
  *  @{
  */
 /**
- * Default signaling creation timeout
- */
-#define SIGNALING_CREATE_TIMEOUT (10 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
- * Default connect sync API timeout
- */
-#define SIGNALING_CONNECT_STATE_TIMEOUT (15 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
- * Default disconnect sync API timeout
- */
-#define SIGNALING_DISCONNECT_STATE_TIMEOUT (15 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
- * Default refresh ICE server config API timeout
- */
-#define SIGNALING_REFRESH_ICE_CONFIG_STATE_TIMEOUT (20 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
- * Default signaling connection establishment timeout
- */
-#define SIGNALING_CONNECT_TIMEOUT (5 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
  * Default minimum number of threads in the threadpool for the SDK
  */
 #define THREADPOOL_MIN_THREADS 3
@@ -850,39 +666,11 @@ extern "C" {
 #define DISABLE_IPV4_TURN_ENV_VAR ((PCHAR) "KVS_DISABLE_IPV4_TURN")
 #define DISABLE_IPV6_TURN_ENV_VAR ((PCHAR) "KVS_DISABLE_IPV6_TURN")
 
-#ifdef _WIN32
-/**
- * Default timeout for sending data
- */
-#define SIGNALING_SEND_TIMEOUT (15 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-#else
-/**
- * Default timeout for sending data
- */
-#define SIGNALING_SEND_TIMEOUT (5 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-#endif
-/**
- * Default timeout for deleting a channel
- */
-#define SIGNALING_DELETE_TIMEOUT (5 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-/**
- * Default signaling message alive time
- */
-#define SIGNALING_DEFAULT_MESSAGE_TTL_VALUE (60 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
-#define SIGNALING_JOIN_STORAGE_SESSION_WAIT_TIMEOUT (6 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-
 /**
  * Default jitter buffer tolerated latency, frame will be dropped if it is out of window
  */
 #define DEFAULT_JITTER_BUFFER_MAX_LATENCY (2000L * HUNDREDS_OF_NANOS_IN_A_MILLISECOND)
 /*!@} */
-
-/**
- * Valid ASCII characters for signaling channel name
- */
-#define SIGNALING_VALID_NAME_CHARS "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_.-"
 
 /**
  * Maximum sequence number in rtp packet/jitter buffer
@@ -908,58 +696,8 @@ extern "C" {
 #define KINESIS_VIDEO_DUALSTACK_STUN_URL_POSTFIX    "api.aws"
 #define KINESIS_VIDEO_DUALSTACK_STUN_URL_POSTFIX_CN "api.amazonwebservices.com.cn"
 
-/**
- * Default signaling SSL port
- */
-#define SIGNALING_DEFAULT_SSL_PORT DEFAULT_SSL_PORT_NUMBER
-
-/**
- * Default signaling non SSL port
- */
-#define SIGNALING_DEFAULT_NON_SSL_PORT DEFAULT_NON_SSL_PORT_NUMBER
-
 /* CHK_LOG_ERR_NV has been replaced with CHK_LOG_ERR. */
 #define CHK_LOG_ERR_NV(condition) DLOGE("CHK_LOG_ERR_NV has been replaced with CHK_LOG_ERR");
-
-/**
- * Signaling states default retry count. This will evaluate to the last call being made 20 seconds in which will hit a timeout first.
- */
-#define SIGNALING_STATES_DEFAULT_RETRY_COUNT 1
-
-/**
- * Signaling caching policy default TTL period
- */
-#define SIGNALING_DEFAULT_API_CALL_CACHE_TTL (10 * HUNDREDS_OF_NANOS_IN_AN_HOUR)
-
-/**
- * Signaling caching policy TTL period sentinel value which will force the default period.
- */
-#define SIGNALING_API_CALL_CACHE_TTL_SENTINEL_VALUE 0
-
-/**
- * Signaling caching policy TTL period sentinel value which will force the default period.
- */
-#define CREATE_SIGNALING_CLIENT_RETRY_ATTEMPTS_SENTINEL_VALUE -1
-
-/**
- * @brief Definition of the signaling client handle
- */
-typedef UINT64 SIGNALING_CLIENT_HANDLE;
-typedef SIGNALING_CLIENT_HANDLE* PSIGNALING_CLIENT_HANDLE;
-
-/**
- * @brief This is a sentinel indicating an invalid handle value
- */
-#ifndef INVALID_SIGNALING_CLIENT_HANDLE_VALUE
-#define INVALID_SIGNALING_CLIENT_HANDLE_VALUE ((SIGNALING_CLIENT_HANDLE) INVALID_PIC_HANDLE_VALUE)
-#endif
-
-/**
- * @brief Checks for the handle validity
- */
-#ifndef IS_VALID_SIGNALING_CLIENT_HANDLE
-#define IS_VALID_SIGNALING_CLIENT_HANDLE(h) ((h) != INVALID_SIGNALING_CLIENT_HANDLE_VALUE)
-#endif
 
 ////////////////////////////////////////////////
 /// Public Enums
@@ -1043,77 +781,6 @@ typedef enum {
 } RTC_RTP_TRANSCEIVER_DIRECTION;
 
 /**
- * @brief Defines channel status as reported by the service
- */
-typedef enum {
-    SIGNALING_CHANNEL_STATUS_CREATING, //!< Signaling channel is being created
-    SIGNALING_CHANNEL_STATUS_ACTIVE,   //!< Signaling channel is active
-    SIGNALING_CHANNEL_STATUS_UPDATING, //!< Signaling channel is being updated
-    SIGNALING_CHANNEL_STATUS_DELETING, //!< Signaling channel is being deleted
-} SIGNALING_CHANNEL_STATUS;
-
-/**
- * @brief Defines different signaling messages
- */
-typedef enum {
-    SIGNALING_MESSAGE_TYPE_OFFER,                //!< This message type leads to checks in existence of peer id and payload in the message
-    SIGNALING_MESSAGE_TYPE_ANSWER,               //!< This message type leads to checks in length/existence of payload in the message
-    SIGNALING_MESSAGE_TYPE_ICE_CANDIDATE,        //!< This message type leads to checks in length/existence of payload in the message
-    SIGNALING_MESSAGE_TYPE_GO_AWAY,              //!< This message moves signaling back to describe state
-    SIGNALING_MESSAGE_TYPE_RECONNECT_ICE_SERVER, //!< This message moves signaling state back to get ICE config
-    SIGNALING_MESSAGE_TYPE_STATUS_RESPONSE,      //!< This message notifies the awaiting send after checking for failure in message delivery
-    SIGNALING_MESSAGE_TYPE_UNKNOWN,              //!< This message type is set when the type of message received is unknown
-} SIGNALING_MESSAGE_TYPE;
-
-/**
- * @brief Defines different states a signaling client traverses
- */
-typedef enum {
-    SIGNALING_CLIENT_STATE_UNKNOWN,         //!< Starting state of signaling client
-    SIGNALING_CLIENT_STATE_NEW,             //!< This state indicates a new client state
-    SIGNALING_CLIENT_STATE_GET_CREDENTIALS, //!< This state involves getting a token using AWS credentials
-    SIGNALING_CLIENT_STATE_DESCRIBE,        //!< This state is set to get the most current information about the channel
-                                            //!< Channel name or ARN needs to be provided t get the information
-    SIGNALING_CLIENT_STATE_CREATE,          //!< This state is set to create the channel with the information supplied
-                                            //!< in the describe state
-    SIGNALING_CLIENT_STATE_GET_ENDPOINT,    //!< This state is set to provide an endpoint for sending/receiving messages
-    SIGNALING_CLIENT_STATE_GET_ICE_CONFIG,  //!< This state gets ICE related details such as server list, username,
-                                            //!< and passwords
-    SIGNALING_CLIENT_STATE_READY,           //!< On setting this state, if continueOnReady flag is set, a transition is
-                                            //!< to the next state is made
-    SIGNALING_CLIENT_STATE_CONNECTING,      //!< In this state, if already connected, nothing needs to be done. This can happen when
-                                            //!< we get to this state after ICE refresh
-    SIGNALING_CLIENT_STATE_CONNECTED,       //!< On transitioning to this state, the timeout on the state machine is reset
-    SIGNALING_CLIENT_STATE_DISCONNECTED,    //!< This state transition happens either from connect or connected state
-    SIGNALING_CLIENT_STATE_DELETE,          //!< This state transition happens when the application calls signalingClientDeleteSync API.
-    SIGNALING_CLIENT_STATE_DELETED, //!< This state transition happens after the channel gets deleted as a result of a signalingClientDeleteSync API.
-                                    //!< This is a terminal state.
-    SIGNALING_CLIENT_STATE_DESCRIBE_MEDIA,
-    SIGNALING_CLIENT_STATE_JOIN_SESSION,
-    SIGNALING_CLIENT_STATE_JOIN_SESSION_WAITING,
-    SIGNALING_CLIENT_STATE_JOIN_SESSION_CONNECTED,
-    SIGNALING_CLIENT_STATE_MAX_VALUE, //!< This state indicates maximum number of signaling client states
-} SIGNALING_CLIENT_STATE,
-    *PSIGNALING_CLIENT_STATE;
-
-/**
- * @brief Channel type as reported by the service
- */
-typedef enum {
-    SIGNALING_CHANNEL_TYPE_UNKNOWN,       //!< Channel type is unknown
-    SIGNALING_CHANNEL_TYPE_SINGLE_MASTER, //!< Channel type is master
-} SIGNALING_CHANNEL_TYPE;
-
-/**
- * @brief Channel role type
- */
-typedef enum {
-    SIGNALING_CHANNEL_ROLE_TYPE_UNKNOWN, //!< Channel role is unknown
-    SIGNALING_CHANNEL_ROLE_TYPE_MASTER,  //!< Channel role is master
-    SIGNALING_CHANNEL_ROLE_TYPE_VIEWER,  //!< Channel role is viewer
-} SIGNALING_CHANNEL_ROLE_TYPE;
-
-/**
  * @brief Detected network environment
  */
 typedef enum {
@@ -1124,34 +791,6 @@ typedef enum {
     NAT_BEHAVIOR_ADDRESS_DEPENDENT,    //!< Nat behavior changes changes when external address is changed, but remain same if only port is changed.
     NAT_BEHAVIOR_PORT_DEPENDENT,       //!< Nat behavior changes when external address or port is changed.
 } NAT_BEHAVIOR;
-
-/**
- * @brief Type of caching implementation to use with the signaling client
- */
-typedef enum {
-    SIGNALING_API_CALL_CACHE_TYPE_NONE, //!< No caching. The calls to the backend will be made for every API.
-
-    SIGNALING_API_CALL_CACHE_TYPE_DESCRIBE_GETENDPOINT,       //!< Cache DescribeSignalingChannel and GetSignalingChannelEndpoint
-                                                              //!< backend API calls.
-                                                              //!< In this mode, the actual backend APIs will be
-                                                              //!< called once and the
-                                                              //!< information will be cached.
-                                                              //!< This mode is the recommended mode for most of the
-                                                              //!< use cases when the
-                                                              //!< signaling channel is not being constantly
-                                                              //!< created/deleted by other entities.
-    SIGNALING_API_CALL_CACHE_TYPE_FILE,                       //!< Cache DescribeSignalingChannel and GetSignalingChannelEndpoint
-                                                              //!< backend API calls.
-                                                              //!< In this mode, the actual backend APIs will be
-                                                              //!< called once and the
-                                                              //!< information will be cached into file
-                                                              //!< which will allow the cache to persist next time the signaling client is created.
-    SIGNALING_API_CALL_CACHE_TYPE_FILE_EXCEPT_DESCRIBE_MEDIA, //!< Cache DescribeSignalingChannel and GetSignalingChannelEndpoint
-                                                              //!< but always call DescribeMediaStorageConfiguration.
-                                                              //!< This mode ensures fresh storage status is retrieved
-                                                              //!< to properly invalidate endpoint cache when storage
-                                                              //!< configuration changes.
-} SIGNALING_API_CALL_CACHE_TYPE;
 
 /*!@} */
 
@@ -1451,123 +1090,6 @@ typedef struct {
 } RtcIceCandidateInit, *PRtcIceCandidateInit;
 
 /**
- * @brief Structure defining the basic signaling message
- */
-typedef struct {
-    UINT32 version; //!< Current version of the structure
-
-    SIGNALING_MESSAGE_TYPE messageType; //!< Type of signaling message.
-
-    CHAR correlationId[MAX_CORRELATION_ID_LEN + 1]; //!< Correlation Id string
-
-    CHAR peerClientId[MAX_SIGNALING_CLIENT_ID_LEN + 1]; //!< Sender client id
-
-    UINT32 payloadLen; //!< Optional payload length. If 0, the length will be calculated
-
-    CHAR payload[MAX_SIGNALING_MESSAGE_LEN + 1]; //!< Actual signaling message payload
-} SignalingMessage, *PSignalingMessage;
-
-/**
- * @brief Structure defining the signaling message to be received
- */
-typedef struct {
-    SignalingMessage signalingMessage; //!< The signaling message with details such as message type, correlation ID,
-                                       //!< peer client ID and payload
-
-    SERVICE_CALL_RESULT statusCode; //!< Response status code
-
-    CHAR errorType[MAX_ERROR_TYPE_STRING_LEN + 1]; //!< Error type of the signaling message
-
-    CHAR description[MAX_MESSAGE_DESCRIPTION_LEN + 1]; //!< Optional description of the message
-} ReceivedSignalingMessage, *PReceivedSignalingMessage;
-
-/**
- * @brief Populate Signaling client with client ID and application log level
- */
-typedef struct {
-    UINT32 version;                                            //!< Version of the structure
-    CHAR clientId[MAX_SIGNALING_CLIENT_ID_LEN + 1];            //!< Client id to use. Defines if the client is a producer/consumer
-    UINT32 loggingLevel;                                       //!< Verbosity level for the logging. One of LOG_LEVEL_XXX
-                                                               //!< values or the default verbosity will be assumed. Currently,
-                                                               //!< default value is LOG_LEVEL_WARNING
-    PCHAR cacheFilePath;                                       //!< File cache path override. The default
-                                                               //!< path is "./.SignalingCache_vN" which might not work for
-                                                               //!< devices which have read only partition where the code is
-                                                               //!< located. For default value or when file caching is not
-                                                               //!< being used this value can be NULL or point to an EMPTY_STRING.
-    KvsRetryStrategyCallbacks signalingRetryStrategyCallbacks; //!< Retry strategy callbacks used while creating signaling client
-    INT32 signalingClientCreationMaxRetryAttempts;             //!< Max attempts to create signaling client before returning error to the caller
-    UINT32 stateMachineRetryCountReadOnly;  //!< Retry count of state machine. Note that this **MUST NOT** be modified by the user. It is a read only
-                                            //!< field
-    UINT32 signalingMessagesMinimumThreads; //!< Unused field post v1.8.1
-    UINT32 signalingMessagesMaximumThreads; //!< Unused field post v1.8.1
-} SignalingClientInfo, *PSignalingClientInfo;
-
-/**
- * @brief Contains all signaling channel related information
- */
-typedef struct {
-    UINT32 version; //!< Version of the structure
-
-    PCHAR pChannelName; //!< Name of the signaling channel name. Maximum length is defined by MAX_CHANNEL_NAME_LEN + 1
-
-    PCHAR pChannelArn;       //!< Channel Amazon Resource Name (ARN). This is an optional parameter
-                             //!< Maximum length is defined by MAX_ARN_LEN+1
-    PCHAR pStorageStreamArn; //!< Storage Stream Amazon Resource Name (ARN). This is an optional parameter
-                             //!< Maximum length is defined by MAX_ARN_LEN+1
-
-    PCHAR pRegion; //!< AWS Region in which the channel is to be opened. Can be empty for default
-                   //!< Maximum length is defined by MAX_REGION_NAME_LEN+1
-
-    PCHAR pControlPlaneUrl; //!< Optional fully qualified control plane URL
-                            //!< Maximum length is defined by MAX_ARN_LEN+1
-
-    PCHAR pCertPath; //!< Optional certificate path. Maximum length is defined by MAX_PATH_LEN+1
-
-    PCHAR pUserAgentPostfix; //!< Optional user agent post-fix. Maximum length is defined by
-                             //!< MAX_CUSTOM_USER_AGENT_NAME_POSTFIX_LEN+1
-
-    PCHAR pCustomUserAgent; //!< Optional custom user agent name. Maximum length is defined by MAX_USER_AGENT_LEN+1
-
-    PCHAR pUserAgent; //!< Combined user agent.  Maximum length is defined by MAX_USER_AGENT_LEN+1
-
-    PCHAR pKmsKeyId; //!< Optional KMS key id ARN. Maximum length is defined by MAX_ARN_LEN+1
-
-    SIGNALING_CHANNEL_TYPE channelType; //!< Channel type when creating.
-
-    SIGNALING_CHANNEL_ROLE_TYPE channelRoleType; //!< Channel role type for the endpoint - master/viewer
-
-    BOOL reserved; //!< Reserved field for compatibility
-
-    UINT64 cachingPeriod; //!< Endpoint caching TTL.
-                          //!< For no caching policy this param will be ignored.
-                          //!< For caching policies the default value will be used
-                          //!< if this parameter is 0 (::SIGNALING_API_CALL_CACHE_TTL_SENTINEL_VALUE).
-
-    BOOL retry; //!< Flag determines if a retry of the network calls is to be done on errors up to max retry times
-
-    BOOL reconnect; //!< Flag determines if reconnection should be attempted on connection drop
-
-    UINT64 messageTtl; //!< The message TTL. Must be in the range of 5ns and 120ns.
-                       //!< Specifying zero will default to 60ns
-
-    UINT32 tagCount; //!< Number of tags associated with the stream
-
-    PTag pTags; //!< Stream tags array
-
-    /* --- V1 members --- */
-
-    SIGNALING_API_CALL_CACHE_TYPE cachingPolicy; //!< Backend API call caching policy
-
-    BOOL asyncIceServerConfig; //!< This parameter has no effect any longer. All ICE config retrieving
-                               //!< is done reactively when needed which will simplify the processing
-                               //!< and will help with issues on a small footprint platforms
-
-    BOOL useMediaStorage; //!< use the feature of media storage.
-
-} ChannelInfo, *PChannelInfo;
-
-/**
  * @brief ICE configuration information struct
  *
  * NOTE: Each ICE configuration has an array of ICE URIs.
@@ -1584,93 +1106,17 @@ typedef struct {
     CHAR password[MAX_ICE_CONFIG_CREDENTIAL_BUFFER_LEN];                //!< Password for the server
 } IceConfigInfo, *PIceConfigInfo;
 
-typedef struct {
-    BOOL storageStatus;                     //!< Indicate the association between channelArn and storageStreamArn
-    CHAR storageStreamArn[MAX_ARN_LEN + 1]; //!< The arn of kvs stream, optional if you already associate signaling channel with stream
-} MediaStorageConfig, *PMediaStorageConfig;
 /*!@} */
 
 /*! \addtogroup Callbacks
  * @{
  */
 
-/**
- * Callback that is fired when Signalling client receives an Offer
- *
- * NOTE: Returning non-success status will terminate the internal event loop and will force
- * the state machinery to roll back to the state corresponding to the type of status returned.
- *
- * @param - UINT64 - Custom data passed in to the signaling client
- * @param - PReceivedSignalingMessage - Pointer to the received message
- *
- * @return - STATUS code of the operation
- */
-typedef STATUS (*SignalingClientMessageReceivedFunc)(UINT64, PReceivedSignalingMessage);
-
-/**
- * Callback that is fired on error.
- *
- * NOTE: This callback is optional and can be set to NULL.
- *
- * NOTE: Returning non-success status will terminate the internal event loop and will force
- * the state machinery to roll back to the state corresponding to the type of status returned.
- *
- * @param - UINT64 - Custom data passed in to the signaling client
- * @param - STATUS - The status code of the error
- * @param - PCHAR - Variable - can point to an error string or other information
- * @param - UINT32 - Length of the message
- *
- * @return - STATUS code of the operation
- */
-typedef STATUS (*SignalingClientErrorReportFunc)(UINT64, STATUS, PCHAR, UINT32);
-
-/**
- * Callback that is fired on signaling client state change.
- *
- * NOTE: This callback is optional and can be set to NULL.
- *
- * NOTE: Returning non-success status will terminate the internal event loop and will force
- * the state machinery to roll back to the state corresponding to the type of status returned.
- *
- * @param - UINT64 - Custom data passed in to the signaling client
- * @param - SIGNALING_CLIENT_STATE - The new state
- *
- * @return - STATUS code of the operation
- */
-typedef STATUS (*SignalingClientStateChangedFunc)(UINT64, SIGNALING_CLIENT_STATE);
 /*!@} */
 
 /*! \addtogroup PublicStructures
  * @{
  */
-
-/**
- * @brief Register Signaling client callbacks
- */
-typedef struct {
-    UINT32 version;                                       //!< Current version of the structure
-    UINT64 customData;                                    //!< Custom data passed by the caller
-    SignalingClientMessageReceivedFunc messageReceivedFn; //!< Callback registration for received SDP
-    SignalingClientErrorReportFunc errorReportFn;         //!< Error reporting function. This is an optional member
-    SignalingClientStateChangedFunc stateChangeFn;        //!< Signaling client state change callback
-    GetCurrentTimeFunc getCurrentTimeFn;                  //!< callback to override system time, used for testing clock skew
-} SignalingClientCallbacks, *PSignalingClientCallbacks;
-
-/**
- * @brief Signaling channel description returned from the service
- */
-typedef struct {
-    UINT32 version;                                 //!< Version of the SignalingChannelDescription struct
-    CHAR channelArn[MAX_ARN_LEN + 1];               //!< Channel Amazon Resource Name (ARN)
-    CHAR channelName[MAX_CHANNEL_NAME_LEN + 1];     //!< Signaling channel name. Should be unique per AWS account
-    SIGNALING_CHANNEL_STATUS channelStatus;         //!< Current channel status as reported by the service
-    SIGNALING_CHANNEL_TYPE channelType;             //!< Channel type as reported by the service
-    CHAR updateVersion[MAX_UPDATE_VERSION_LEN + 1]; //!< A random number generated on every update while describing
-                                                    //!< signaling channel
-    UINT64 messageTtl;                              //!< The period of time a signaling channel retains underlived messages before they are discarded
-                                                    //!< The values are in the range of 5 and 120 seconds
-    UINT64 creationTime;                            //!< Timestamp of when the channel gets created
-} SignalingChannelDescription, *PSignalingChannelDescription;
 
 /**
  * @brief RtcRtpTransceiverInit is used to configure a transceiver when creating it
@@ -1736,17 +1182,6 @@ typedef struct {
 } RtcStreamMetrics, *PRtcStreamMetrics;
 
 /**
- * @brief SignalingStats Collection of signaling related stats. Can be expanded in the future
- */
-typedef struct {
-    UINT32 version; //!< Structure version
-    UINT64 signalingStartTime;
-    UINT64 signalingEndTime;
-    UINT64 signalingCallTime;
-    SignalingClientStats signalingClientStats; //!< Signaling client metrics stats. Reference in Stats.h
-} SignalingClientMetrics, *PSignalingClientMetrics;
-
-/**
  * @brief KVS ICE Agent Collection of ICE agent related stats. Can be expanded in the future
  */
 typedef struct {
@@ -1755,7 +1190,7 @@ typedef struct {
 } KvsIceAgentMetrics, *PKvsIceAgentMetrics;
 
 /**
- * @brief SignalingStats Collection of signaling related stats. Can be expanded in the future
+ * @brief PeerConnectionStats Collection of peer connection related stats.
  */
 typedef struct {
     UINT32 version;                          //!< Structure version
@@ -2141,7 +1576,7 @@ PUBLIC_API STATUS addIceCandidate(PRtcPeerConnection, PCHAR);
  *
  * NOTE: The RtcDataChannelInit dictionary can be used to configure properties of the underlying
  * channel such as data reliability.
- * NOTE: Data channel can be created only after signaling for now
+ * NOTE: Data channel negotiation is driven by the application's SDP exchange.
  *
  * Reference: https://www.w3.org/TR/webrtc/#methods-11
  *
@@ -2217,147 +1652,6 @@ PUBLIC_API STATUS discoverNatBehavior(PCHAR, NAT_BEHAVIOR*, NAT_BEHAVIOR*, IceSe
 PUBLIC_API PCHAR getNatBehaviorStr(NAT_BEHAVIOR natBehavior);
 
 /**
- * @brief Creates a Signaling client and returns a handle to it
- *
- * @param[in] PSignalingClientInfo Signaling client info
- * @param[in] PChannelInfo Signaling channel info to use/create a channel
- * @param[in] PSignalingClientCallbacks Signaling callbacks for event notifications
- * @param[in] PAwsCredentialProvider Credential provider for auth integration
- * @param[out] PSIGNALING_CLIENT_HANDLE Returned signaling client handle
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS createSignalingClientSync(PSignalingClientInfo, PChannelInfo, PSignalingClientCallbacks, PAwsCredentialProvider,
-                                            PSIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Frees the Signaling client object
- *
- * NOTE: The call is idempotent.
- *
- * @param[in,out/opt] PSIGNALING_CLIENT_HANDLE Signaling client handle to free
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS freeSignalingClient(PSIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Send a message through a Signaling client.
- *
- * NOTE: The call will fail if the client is not in the CONNECTED state.
- * NOTE: This is a synchronous call. It will block and wait for sending the data and await for the ACK from the service.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[in] PSignalingMessage Message to send.
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientSendMessageSync(SIGNALING_CLIENT_HANDLE, PSignalingMessage);
-
-/**
- * @brief Gets the retrieved ICE configuration information object count
- *
- * NOTE: The call will fail if the client is not in the CONNECTED state.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[out] PUINT32 The count of the ICE configuration information objects
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientGetIceConfigInfoCount(SIGNALING_CLIENT_HANDLE, PUINT32);
-
-/**
- * @brief Gets the ICE configuration information object given its index
- *
- * NOTE: The call will fail if the client is not in the CONNECTED state.
- * IMPORTANT: The returned pointer to the ICE configuration information object points to internal structures
- * and its contents should not be modified.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[in] UINT32 Index of the ICE configuration information object to retrieve
- * @param[out] PIceConfigInfo The pointer to the ICE configuration information object
- *
- * @return STATUS code of execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientGetIceConfigInfo(SIGNALING_CLIENT_HANDLE, UINT32, PIceConfigInfo*);
-
-/**
- * @brief Fetches all assets needed to ready the state machine before attempting to connect.
- *        Can also be used to reallocate missing / expired assets before reconnecting.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientFetchSync(SIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Connects the signaling client to the web socket in order to send/receive messages.
- *
- * NOTE: The call will succeed only when the signaling client is in a ready state.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientConnectSync(SIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Disconnects the signaling client.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientDisconnectSync(SIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Gets the Signaling client current state.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[out] PSIGNALING_CLIENT_STATE Current state of the signaling client as an UINT32 enum
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientGetCurrentState(SIGNALING_CLIENT_HANDLE, PSIGNALING_CLIENT_STATE);
-
-/**
- * Gets a literal string representing a Signaling client state.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[out] PCHAR* Read only string representing the state
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientGetStateString(SIGNALING_CLIENT_STATE, PCHAR*);
-
-/**
- * @brief Deletes the signaling channel referenced by SIGNALING_CLIENT_HANDLE
- *
- * NOTE: The function is intended to be used to clean up the backend resources and
- * as such should be called at the end of the lifecycle of the signaling channel resource.
- * Attempting to connect to the channel or send a message will result in an
- * error or an unpredictable results after this call.
- *
- * NOTE: The call transitions the signaling client state machine to a terminal state
- * even if the call fails. The proper handling on success and on an error is to
- * free the signaling client.
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- *
- * @return STATUS code of the execution. STATUS_SUCCESS on success
- */
-PUBLIC_API STATUS signalingClientDeleteSync(SIGNALING_CLIENT_HANDLE);
-
-/**
- * @brief Get signaling related metrics
- *
- * @param[in] SIGNALING_CLIENT_HANDLE Signaling client handle
- * @param[in,out] PSignalingClientMetrics Signaling stats
- */
-PUBLIC_API STATUS signalingClientGetMetrics(SIGNALING_CLIENT_HANDLE, PSignalingClientMetrics);
-
-/**
  * @brief Get peer connection related metrics
  *
  * @param[in] PRtcPeerConnection Peer connection object
@@ -2375,7 +1669,7 @@ PUBLIC_API STATUS iceAgentGetMetrics(PRtcPeerConnection, PKvsIceAgentMetrics);
 
 /**
  * @brief Get the relevant/all metrics based on the RTCStatsType field. This does not include
- * any signaling related metrics. The caller of the API is expected to populate requestedTypeOfStats
+ * any application signaling metrics. The caller of the API is expected to populate requestedTypeOfStats
  * member of PRtcStats object with one of the values in RTC_STATS_TYPE
  *
  * Stats specific expectations:

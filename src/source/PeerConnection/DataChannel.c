@@ -18,7 +18,7 @@ STATUS createDataChannel(PRtcPeerConnection pPeerConnection, PCHAR pDataChannelN
 
     CHK(pKvsPeerConnection != NULL && pDataChannelName != NULL && ppRtcDataChannel != NULL, STATUS_NULL_ARG);
 
-    // Only support creating DataChannels before signaling for now
+    // Only support creating DataChannels before application SDP exchange for now.
     CHK(pKvsPeerConnection->pSctpSession == NULL, STATUS_INTERNAL_ERROR);
 
     CHK((pKvsDataChannel = (PKvsDataChannel) MEMCALLOC(1, SIZEOF(KvsDataChannel))) != NULL, STATUS_NOT_ENOUGH_MEMORY);

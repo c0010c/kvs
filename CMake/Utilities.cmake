@@ -29,6 +29,8 @@ function(build_dependency lib_name)
     set(lib_file_name profiler)
   elseif(${lib_name} STREQUAL "awscpp")
     set(lib_file_name aws-cpp-sdk-core)
+  elseif(${lib_name} STREQUAL "kvsCommonLws")
+    set(lib_file_name kvspicUtils)
   endif()
   set(library_found NOTFOUND)
   find_library(
@@ -49,12 +51,12 @@ function(build_dependency lib_name)
 
   # build library
   configure_file(
-    ./CMake/Dependencies/lib${lib_name}-CMakeLists.txt
+    ${CMAKE_SOURCE_DIR}/CMake/Dependencies/lib${lib_name}-CMakeLists.txt
     ${OPEN_SRC_INSTALL_PREFIX}/lib${lib_name}/CMakeLists.txt COPYONLY)
 
   # when OPEN_SRC_INSTALL_PREFIX has non-default value, patch files must be copied to temporary location,
   # otherwise build fails as it couldn't refer to the caller's CMake process directory.
-  file(GLOB LIB_PATCHES "./CMake/Dependencies/lib${lib_name}-*.patch")
+  file(GLOB LIB_PATCHES "${CMAKE_SOURCE_DIR}/CMake/Dependencies/lib${lib_name}-*.patch")
   message(STATUS "Copying patches for dependency ${lib_name}: ${LIB_PATCHES}")
   file(COPY ${LIB_PATCHES} DESTINATION ${OPEN_SRC_INSTALL_PREFIX}/lib${lib_name}/)
 

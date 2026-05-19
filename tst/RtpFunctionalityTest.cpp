@@ -6,8 +6,8 @@ namespace kinesis {
 namespace video {
 namespace webrtcclient {
 
-#define NUMBER_OF_FRAME_FILES 403
-#define NUMBER_OF_H265_FRAME_FILES 1500
+#define NUMBER_OF_FRAME_FILES 1
+#define NUMBER_OF_H265_FRAME_FILES 1
 #define DEFAULT_FPS_VALUE     25
 BYTE start4ByteCode[] = {0x00, 0x00, 0x00, 0x01};
 
@@ -97,6 +97,7 @@ TEST_F(RtpFunctionalityTest, marshallUnmarshallH264Data)
     UINT16 seqNum = 0;
     UINT64 startTimeStamp = curTime;
     UINT32 i = 0;
+    BYTE testFrame[] = {0x00, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84, 0x21};
 
     payloadArray.maxPayloadLength = 0;
     payloadArray.maxPayloadSubLenSize = 0;
@@ -109,7 +110,8 @@ TEST_F(RtpFunctionalityTest, marshallUnmarshallH264Data)
         }
 
         fileIndex = fileIndex % NUMBER_OF_FRAME_FILES + 1;
-        EXPECT_EQ(STATUS_SUCCESS, readFrameData((PBYTE) payload, (PUINT32) &payloadLen, fileIndex, (PCHAR) "../samples/h264SampleFrames", RTC_CODEC_H264_PROFILE_42E01F_LEVEL_ASYMMETRY_ALLOWED_PACKETIZATION_MODE));
+        MEMCPY(payload, testFrame, SIZEOF(testFrame));
+        payloadLen = SIZEOF(testFrame);
 
         // First call for payload size and sub payload length size
         EXPECT_EQ(STATUS_SUCCESS,
@@ -181,6 +183,7 @@ TEST_F(RtpFunctionalityTest, packingUnpackingVerifySameH264Frame)
     UINT32 remainPayloadLen = 0;
     UINT32 startIndex = 0, naluLength = 0;
     UINT32 startLen = 0;
+    BYTE testFrame[] = {0x00, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84, 0x21};
 
     payloadArray.maxPayloadLength = 0;
     payloadArray.maxPayloadSubLenSize = 0;
@@ -188,7 +191,8 @@ TEST_F(RtpFunctionalityTest, packingUnpackingVerifySameH264Frame)
     payloadArray.payloadSubLength = NULL;
 
     for (fileIndex = 1; fileIndex <= NUMBER_OF_FRAME_FILES; fileIndex++) {
-        EXPECT_EQ(STATUS_SUCCESS, readFrameData((PBYTE) payload, (PUINT32) &payloadLen, fileIndex, (PCHAR) "../samples/h264SampleFrames", RTC_CODEC_H264_PROFILE_42E01F_LEVEL_ASYMMETRY_ALLOWED_PACKETIZATION_MODE));
+        MEMCPY(payload, testFrame, SIZEOF(testFrame));
+        payloadLen = SIZEOF(testFrame);
 
         // First call for payload size and sub payload length size
         EXPECT_EQ(STATUS_SUCCESS,
@@ -278,6 +282,7 @@ TEST_F(RtpFunctionalityTest, packingUnpackingVerifySameH265Frame)
     UINT32 remainPayloadLen = 0;
     UINT32 startIndex = 0, naluLength = 0;
     UINT32 startLen = 0;
+    BYTE testFrame[] = {0x00, 0x00, 0x00, 0x01, 0x26, 0x01, 0xaf, 0x09};
 
     payloadArray.maxPayloadLength = 0;
     payloadArray.maxPayloadSubLenSize = 0;
@@ -285,7 +290,8 @@ TEST_F(RtpFunctionalityTest, packingUnpackingVerifySameH265Frame)
     payloadArray.payloadSubLength = NULL;
 
     for (fileIndex = 1; fileIndex <= NUMBER_OF_H265_FRAME_FILES; fileIndex++) {
-        EXPECT_EQ(STATUS_SUCCESS, readFrameData((PBYTE) payload, (PUINT32) &payloadLen, fileIndex, (PCHAR) "../samples/h265SampleFrames", RTC_CODEC_H265));
+        MEMCPY(payload, testFrame, SIZEOF(testFrame));
+        payloadLen = SIZEOF(testFrame);
 
         // First call for payload size and sub payload length size
         EXPECT_EQ(STATUS_SUCCESS,

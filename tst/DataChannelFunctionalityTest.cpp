@@ -19,7 +19,7 @@ struct RemoteOpen {
 };
 
 // Create two PeerConnections and ensure DataChannels that were declared
-// before signaling go to connected
+// before the application SDP exchange reaches connected
 TEST_F(DataChannelFunctionalityTest, createDataChannel_Disconnected)
 {
     RtcConfiguration configuration;

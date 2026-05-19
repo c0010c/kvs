@@ -1,11 +1,7 @@
 #!/bin/bash
 
 bins=(
-  kvsWebrtcClientMaster
-  kvsWebrtcClientViewer
-  discoverNatBehavior
   libkvsWebrtcClient.a
-  libkvsWebrtcSignalingClient.a
 )
 
 for bin in ${bins[@]}

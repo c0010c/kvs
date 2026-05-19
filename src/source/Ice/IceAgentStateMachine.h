@@ -1,5 +1,5 @@
 /*******************************************
-Signaling State Machine internal include file
+ICE agent state machine internal include file
 *******************************************/
 #ifndef __KINESIS_VIDEO_WEBRTC_ICE_STATE_MACHINE__
 #define __KINESIS_VIDEO_WEBRTC_ICE_STATE_MACHINE__

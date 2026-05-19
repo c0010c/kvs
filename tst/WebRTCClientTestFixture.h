@@ -11,31 +11,14 @@
 #define TEST_DEFAULT_STUN_URL_POSTFIX   (KINESIS_VIDEO_STUN_URL_POSTFIX)
 #define TEST_STREAMING_TOKEN_DURATION   (40 * HUNDREDS_OF_NANOS_IN_A_SECOND)
 #define TEST_JITTER_BUFFER_CLOCK_RATE   (1000)
-#define TEST_SIGNALING_MASTER_CLIENT_ID (PCHAR) "Test_Master_ClientId"
-#define TEST_SIGNALING_VIEWER_CLIENT_ID (PCHAR) "Test_Viewer_ClientId"
-#define TEST_SIGNALING_CHANNEL_NAME     (PCHAR) "ScaryTestChannel_"
-#define TEST_KMS_KEY_ID_ARN             (PCHAR) "arn:aws:kms:us-west-2:123456789012:key/0000-0000-0000-0000-0000"
-#define TEST_CHANNEL_ARN                (PCHAR) "arn:aws:kinesisvideo:us-west-2:123456789012:channel/ScaryTestChannel"
-#define TEST_STREAM_ARN                 (PCHAR) "arn:aws:kinesisvideo:us-west-2:123456789012:stream/ScaryTestStream"
-#define SIGNAING_TEST_CORRELATION_ID    (PCHAR) "Test_correlation_id"
-#define TEST_SIGNALING_MESSAGE_TTL      (120 * HUNDREDS_OF_NANOS_IN_A_SECOND)
 #define TEST_VIDEO_FRAME_SIZE           (120 * 1024)
-#define TEST_FILE_CREDENTIALS_FILE_PATH (PCHAR) "credsFile"
 #define MAX_TEST_AWAIT_DURATION         (2 * HUNDREDS_OF_NANOS_IN_A_SECOND)
-#define TEST_CACHE_FILE_PATH            (PCHAR) "./.TestSignalingCache_v1"
 
 namespace com {
 namespace amazonaws {
 namespace kinesis {
 namespace video {
 namespace webrtcclient {
-
-// This comes from Producer-C, but is not exported. We are copying it here instead of making it part of the public API.
-// It *MAY* become de-synchronized. If you hit issues after updating Producer-C confirm these two structs are in sync
-typedef struct {
-    AwsCredentialProvider credentialProvider;
-    PAwsCredentials pAwsCredentials;
-} StaticCredentialProvider, *PStaticCredentialProvider;
 
 STATUS createRtpPacketWithSeqNum(UINT16 seqNum, PRtpPacket* ppRtpPacket);
 
@@ -48,110 +31,11 @@ class WebRtcClientTestBase : public ::testing::Test {
     UINT32 mExpectedDroppedFrameCount;
     PRtpPacket* mPRtpPackets;
     UINT32 mRtpPacketCount;
-    SIGNALING_CLIENT_HANDLE mSignalingClientHandle;
     std::vector<std::thread> threads;
     std::mutex lock;
     BOOL noNewThreads = FALSE;
 
     WebRtcClientTestBase();
-
-    PCHAR getAccessKey()
-    {
-        return mAccessKey;
-    }
-
-    PCHAR getSecretKey()
-    {
-        return mSecretKey;
-    }
-
-    PCHAR getSessionToken()
-    {
-        return mSessionToken;
-    }
-
-    VOID initializeSignalingClientStructs()
-    {
-        mTags[0].version = TAG_CURRENT_VERSION;
-        mTags[0].name = (PCHAR) "Tag Name 0";
-        mTags[0].value = (PCHAR) "Tag Value 0";
-        mTags[1].version = TAG_CURRENT_VERSION;
-        mTags[1].name = (PCHAR) "Tag Name 1";
-        mTags[1].value = (PCHAR) "Tag Value 1";
-        mTags[2].version = TAG_CURRENT_VERSION;
-        mTags[2].name = (PCHAR) "Tag Name 2";
-        mTags[2].value = (PCHAR) "Tag Value 2";
-
-        mSignalingClientCallbacks.version = SIGNALING_CLIENT_CALLBACKS_CURRENT_VERSION;
-        mSignalingClientCallbacks.customData = (UINT64) this;
-        mSignalingClientCallbacks.messageReceivedFn = NULL;
-        mSignalingClientCallbacks.errorReportFn = NULL;
-        mSignalingClientCallbacks.stateChangeFn = NULL;
-        mSignalingClientCallbacks.getCurrentTimeFn = NULL;
-
-        mClientInfo.version = SIGNALING_CLIENT_INFO_CURRENT_VERSION;
-        mClientInfo.loggingLevel = LOG_LEVEL_VERBOSE;
-        mClientInfo.cacheFilePath = NULL; // Use the default path
-        STRCPY(mClientInfo.clientId, TEST_SIGNALING_MASTER_CLIENT_ID);
-
-        mClientInfo.signalingRetryStrategyCallbacks.createRetryStrategyFn = createRetryStrategyFn;
-        mClientInfo.signalingRetryStrategyCallbacks.getCurrentRetryAttemptNumberFn = getCurrentRetryAttemptNumberFn;
-        mClientInfo.signalingRetryStrategyCallbacks.freeRetryStrategyFn = freeRetryStrategyFn;
-        mClientInfo.signalingRetryStrategyCallbacks.executeRetryStrategyFn = executeRetryStrategyFn;
-        mClientInfo.signalingClientCreationMaxRetryAttempts = 0;
-
-        MEMSET(&mChannelInfo, 0x00, SIZEOF(mChannelInfo));
-        mChannelInfo.version = CHANNEL_INFO_CURRENT_VERSION;
-        mChannelInfo.pChannelName = mChannelName;
-        mChannelInfo.pKmsKeyId = NULL;
-        mChannelInfo.tagCount = 3;
-        mChannelInfo.pTags = mTags;
-        mChannelInfo.channelType = SIGNALING_CHANNEL_TYPE_SINGLE_MASTER;
-        mChannelInfo.channelRoleType = SIGNALING_CHANNEL_ROLE_TYPE_MASTER;
-        mChannelInfo.cachingPolicy = SIGNALING_API_CALL_CACHE_TYPE_NONE;
-        mChannelInfo.cachingPeriod = 0;
-        mChannelInfo.retry = TRUE;
-        mChannelInfo.reconnect = TRUE;
-        mChannelInfo.pCertPath = mCaCertPath;
-        mChannelInfo.messageTtl = TEST_SIGNALING_MESSAGE_TTL;
-
-        if ((mChannelInfo.pRegion = getenv(DEFAULT_REGION_ENV_VAR)) == NULL) {
-            mChannelInfo.pRegion = (PCHAR) TEST_DEFAULT_REGION;
-        }
-    }
-
-    STATUS initializeSignalingClient(PAwsCredentialProvider pCredentialProvider = NULL)
-    {
-        STATUS retStatus;
-
-        initializeSignalingClientStructs();
-
-        retStatus = createSignalingClientSync(&mClientInfo, &mChannelInfo, &mSignalingClientCallbacks,
-                                              pCredentialProvider != NULL ? pCredentialProvider : mTestCredentialProvider, &mSignalingClientHandle);
-
-        if (mAccessKeyIdSet) {
-            EXPECT_EQ(STATUS_SUCCESS, retStatus);
-        } else {
-            mSignalingClientHandle = INVALID_SIGNALING_CLIENT_HANDLE_VALUE;
-            EXPECT_NE(STATUS_SUCCESS, retStatus);
-        }
-
-        retStatus = signalingClientFetchSync(mSignalingClientHandle);
-
-        return retStatus;
-    }
-
-    STATUS deinitializeSignalingClient()
-    {
-        // Delete the created channel
-        if (mAccessKeyIdSet) {
-            deleteChannelLws(FROM_SIGNALING_CLIENT_HANDLE(mSignalingClientHandle), 0);
-        }
-
-        EXPECT_EQ(STATUS_SUCCESS, freeSignalingClient(&mSignalingClientHandle));
-
-        return STATUS_SUCCESS;
-    }
 
     static STATUS testFrameReadyFunc(UINT64 customData, UINT16 startIndex, UINT16 endIndex, UINT32 frameSize)
     {
@@ -218,39 +102,6 @@ class WebRtcClientTestBase : public ::testing::Test {
         return retStatus;
     }
 
-    static STATUS createRetryStrategyFn(PKvsRetryStrategy pKvsRetryStrategy)
-    {
-        STATUS retStatus = STATUS_SUCCESS;
-        PExponentialBackoffRetryStrategyState pExponentialBackoffRetryStrategyState = NULL;
-
-        CHK_STATUS(exponentialBackoffRetryStrategyCreate(pKvsRetryStrategy));
-        CHK(pKvsRetryStrategy->retryStrategyType == KVS_RETRY_STRATEGY_EXPONENTIAL_BACKOFF_WAIT, STATUS_INTERNAL_ERROR);
-
-        pExponentialBackoffRetryStrategyState = TO_EXPONENTIAL_BACKOFF_STATE(pKvsRetryStrategy->pRetryStrategy);
-
-        // Overwrite retry config to avoid slow long running tests
-        pExponentialBackoffRetryStrategyState->exponentialBackoffRetryStrategyConfig.retryFactorTime = HUNDREDS_OF_NANOS_IN_A_MILLISECOND * 5;
-        pExponentialBackoffRetryStrategyState->exponentialBackoffRetryStrategyConfig.maxRetryWaitTime = HUNDREDS_OF_NANOS_IN_A_MILLISECOND * 75;
-
-    CleanUp:
-        return retStatus;
-    }
-
-    static STATUS getCurrentRetryAttemptNumberFn(PKvsRetryStrategy pKvsRetryStrategy, PUINT32 pRetryCount)
-    {
-        return getExponentialBackoffRetryCount(pKvsRetryStrategy, pRetryCount);
-    }
-
-    static STATUS freeRetryStrategyFn(PKvsRetryStrategy pKvsRetryStrategy)
-    {
-        return exponentialBackoffRetryStrategyFree(pKvsRetryStrategy);
-    }
-
-    static STATUS executeRetryStrategyFn(PKvsRetryStrategy pKvsRetryStrategy, PUINT64 retryWaitTime)
-    {
-        return getExponentialBackoffRetryStrategyWaitTime(pKvsRetryStrategy, retryWaitTime);
-    }
-
     STATUS readFrameData(PBYTE pFrame, PUINT32 pSize, UINT32 index, PCHAR frameFilePath, RTC_CODEC rtcCodec)
     {
         STATUS retStatus = STATUS_SUCCESS;
@@ -295,11 +146,6 @@ class WebRtcClientTestBase : public ::testing::Test {
     VOID clearJitterBufferForTest();
     VOID setPayloadToFree();
 
-    PAwsCredentialProvider mTestCredentialProvider;
-
-    PCHAR mAccessKey;
-    PCHAR mSecretKey;
-    PCHAR mSessionToken;
     PCHAR mRegion;
     PCHAR mCaCertPath;
     UINT64 mStreamingRotationPeriod;
@@ -308,21 +154,11 @@ class WebRtcClientTestBase : public ::testing::Test {
     SIZE_T stateChangeCount[RTC_PEER_CONNECTION_TOTAL_STATE_COUNT] = {0};
 
     CHAR mDefaultRegion[MAX_REGION_NAME_LEN + 1];
-    BOOL mAccessKeyIdSet;
-    CHAR mChannelName[MAX_CHANNEL_NAME_LEN + 1];
-    CHAR mChannelArn[MAX_ARN_LEN + 1];
-    CHAR mStreamArn[MAX_ARN_LEN + 1];
-    CHAR mKmsKeyId[MAX_ARN_LEN + 1];
-
     PJitterBuffer mJitterBuffer;
     PBYTE mFrame;
     UINT32 mReadyFrameIndex;
     UINT32 mDroppedFrameIndex;
 
-    ChannelInfo mChannelInfo;
-    SignalingClientCallbacks mSignalingClientCallbacks;
-    SignalingClientInfo mClientInfo;
-    Tag mTags[3];
 };
 
 typedef struct {
