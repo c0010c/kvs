@@ -1,0 +1,14 @@
+{
+  "name": "kvs-webrtc-local-viewer-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local WebRTC viewer signaling server for kvs-webrtc-sdk examples",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {}
+}

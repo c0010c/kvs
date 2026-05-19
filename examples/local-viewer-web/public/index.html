@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KVS WebRTC 本地拉流</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="viewer">
+        <video id="remoteVideo" autoplay playsinline controls></video>
+      </section>
+
+      <aside class="panel">
+        <h1>本地拉流</h1>
+        <p id="status" class="status">未连接</p>
+        <button id="startButton" type="button">开始拉流</button>
+        <button id="stopButton" type="button" disabled>停止</button>
+        <pre id="log" aria-live="polite"></pre>
+      </aside>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
