@@ -11,6 +11,12 @@
 #define AUDIO_SAMPLE_COUNT    619
 #define VIDEO_FRAME_DURATION  (40 * HUNDREDS_OF_NANOS_IN_A_MILLISECOND)
 #define AUDIO_FRAME_DURATION  (20 * HUNDREDS_OF_NANOS_IN_A_MILLISECOND)
+#define LOCAL_VIEWER_VIDEO_ROLLING_BUFFER_DURATION_SEC 0.2
+#define LOCAL_VIEWER_VIDEO_ROLLING_BUFFER_BITRATE_BPS  (512 * 1024)
+#define LOCAL_VIEWER_AUDIO_ROLLING_BUFFER_DURATION_SEC 0.2
+#define LOCAL_VIEWER_AUDIO_ROLLING_BUFFER_BITRATE_BPS  (128 * 1024)
+#define LOCAL_VIEWER_MEDIA_THREAD_STACK_SIZE_BYTES     (256 * 1024)
+#define LOCAL_VIEWER_LWS_FD_LIMIT_PER_THREAD          16
 #define MAX_EXAMPLE_DIR       768
 #define MAX_EXAMPLE_PATH      1024
 #define MAX_EXAMPLE_URL       1024
@@ -275,7 +281,11 @@ static STATUS setupPeerConnection(PExampleContext context)
 
     transceiverInit.direction = RTC_RTP_TRANSCEIVER_DIRECTION_SENDONLY;
     CHK_STATUS(addTransceiver(context->peerConnection, &videoTrack, &transceiverInit, &context->videoTransceiver));
+    CHK_STATUS(configureTransceiverRollingBuffer(context->videoTransceiver, &videoTrack, LOCAL_VIEWER_VIDEO_ROLLING_BUFFER_DURATION_SEC,
+                                                 LOCAL_VIEWER_VIDEO_ROLLING_BUFFER_BITRATE_BPS));
     CHK_STATUS(addTransceiver(context->peerConnection, &audioTrack, &transceiverInit, &context->audioTransceiver));
+    CHK_STATUS(configureTransceiverRollingBuffer(context->audioTransceiver, &audioTrack, LOCAL_VIEWER_AUDIO_ROLLING_BUFFER_DURATION_SEC,
+                                                 LOCAL_VIEWER_AUDIO_ROLLING_BUFFER_BITRATE_BPS));
 
 CleanUp:
     return retStatus;
@@ -457,6 +467,25 @@ static PVOID mediaThreadRoutine(PVOID args)
     return NULL;
 }
 
+static STATUS startMediaThread(PExampleContext context)
+{
+    STATUS retStatus = STATUS_SUCCESS;
+    pthread_attr_t attr;
+    BOOL attrInitialized = FALSE;
+
+    CHK(pthread_attr_init(&attr) == 0, STATUS_INTERNAL_ERROR);
+    attrInitialized = TRUE;
+    CHK(pthread_attr_setstacksize(&attr, LOCAL_VIEWER_MEDIA_THREAD_STACK_SIZE_BYTES) == 0, STATUS_INTERNAL_ERROR);
+    CHK(pthread_create(&context->mediaThread, &attr, mediaThreadRoutine, context) == 0, STATUS_INTERNAL_ERROR);
+    context->mediaThreadStarted = TRUE;
+
+CleanUp:
+    if (attrInitialized) {
+        pthread_attr_destroy(&attr);
+    }
+    return retStatus;
+}
+
 static int wsCallback(struct lws* wsi, enum lws_callback_reasons reason, void* user, void* in, size_t len)
 {
     PExampleContext context = (PExampleContext) lws_context_user(lws_get_context(wsi));
@@ -547,12 +576,12 @@ int main(INT32 argc, PCHAR argv[])
     CHK_STATUS(parseSignalingUrl(&context));
     CHK(pthread_mutex_init(&context.queueLock, NULL) == 0, STATUS_INTERNAL_ERROR);
     CHK_STATUS(initKvsWebRtc());
-    CHK(pthread_create(&context.mediaThread, NULL, mediaThreadRoutine, &context) == 0, STATUS_INTERNAL_ERROR);
-    context.mediaThreadStarted = TRUE;
+    CHK_STATUS(startMediaThread(&context));
 
     info.port = CONTEXT_PORT_NO_LISTEN;
     info.protocols = protocols;
     info.user = &context;
+    info.fd_limit_per_thread = LOCAL_VIEWER_LWS_FD_LIMIT_PER_THREAD;
     context.wsContext = lws_create_context(&info);
     CHK(context.wsContext != NULL, STATUS_INTERNAL_ERROR);
 
