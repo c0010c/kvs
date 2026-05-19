@@ -11,9 +11,7 @@ function(build_dependency lib_name)
       usrsctp
       websockets
       curl
-      mbedtls
-      kvspic
-      kvsCommonLws)
+      mbedtls)
   list(FIND supported_libs ${lib_name} index)
   if(${index} EQUAL -1)
     message(WARNING "${lib_name} is not supported to build from source")
@@ -29,8 +27,6 @@ function(build_dependency lib_name)
     set(lib_file_name profiler)
   elseif(${lib_name} STREQUAL "awscpp")
     set(lib_file_name aws-cpp-sdk-core)
-  elseif(${lib_name} STREQUAL "kvsCommonLws")
-    set(lib_file_name kvspicUtils)
   endif()
   set(library_found NOTFOUND)
   find_library(
