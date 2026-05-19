@@ -14,6 +14,10 @@ extern "C" {
 // Project include files
 ////////////////////////////////////////////////////
 #include <com/amazonaws/kinesis/video/webrtcclient/Include.h>
+#ifndef JSMN_HEADER
+#define JSMN_HEADER
+#endif
+#include "PeerConnection/jsmn.h"
 
 #ifdef KVS_USE_OPENSSL
 #include <openssl/bio.h>
