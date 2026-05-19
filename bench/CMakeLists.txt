@@ -18,6 +18,5 @@ file(GLOB WEBRTC_CLIENT_BENCHMARK_SOURCE_FILES "*.cpp" )
 add_executable(webrtc_client_benchmark ${WEBRTC_CLIENT_BENCHMARK_SOURCE_FILES})
 target_link_libraries(webrtc_client_benchmark
     kvsWebrtcClient
-    kvsWebrtcSignalingClient
     kvspicUtils
     benchmark::benchmark)
